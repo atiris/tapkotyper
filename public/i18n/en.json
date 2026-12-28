@@ -1439,6 +1439,7 @@
     "music": "Music",
     "speakTyped": "Read typed words aloud",
     "speakTypedHint": "In “Just typing” the computer reads aloud what the student typed (when reading aloud is on). It is read only in this browser; nothing is stored or sent. There is no list of forbidden words: it is never complete and blocks innocent words too. Turn this off if you do not want it read.",
+    "noVoice": "This computer has no voice for this language, so nothing is read aloud. You can add one in the language settings of the computer.",
     "font": "Font",
     "largeText": "Large text",
     "reduceMotion": "Reduce motion",

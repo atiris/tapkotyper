@@ -16,7 +16,7 @@ const MIN_LETTERS = 2;
 /**
  * Free practice starts here: the keyboard with the chosen keys lit, a slider that adds keys
  * in the lesson order three at a time, and single keys toggled by a click. It opens with
- * the child's active keys and copy typing; dictation shows only when the browser has a voice, sticky finger works only
+ * the child's active keys and copy typing; dictation shows only when the device has a voice, sticky finger works only
  * with enough keys of each hand.
  * Start sits on the left, the keyboard's settings on the right: a new layout or fingering opens the window again with it.
  */
@@ -28,7 +28,7 @@ export function openPracticeKeys(): void {
   let step = stepHolding(steps, [...chosen]);
   let shifted = false;
   let style: Style = 'copy';
-  const styles: Style[] = speech.available(locale()) ? ['copy', 'dictation', 'memory', 'sticky'] : ['copy', 'memory', 'sticky'];
+  const styles: Style[] = ['copy', 'dictation', 'memory', 'sticky'];
   // Sticky finger needs enough keys of each hand among the chosen ones; the chip says so instead.
   const stickyOk = () => !!holdRounds([...chosen], profileLayout(p), null);
   const styleBtns = styles.map((s) => h('button', { class: 'chip', type: 'button', 'data-style': s, tip: t(`practiceKeys.${s}Tip`), onClick: () => {
@@ -86,8 +86,10 @@ export function openPracticeKeys(): void {
 
   function paint(): void {
     const sticky = stickyOk();
-    if (style === 'sticky' && !sticky) style = 'copy';
+    const voice = speech.available(locale());
+    if ((style === 'sticky' && !sticky) || (style === 'dictation' && !voice)) style = 'copy';
     styleBtns.forEach((b, i) => {
+      if (styles[i] === 'dictation') b.hidden = !voice;
       if (styles[i] === 'sticky') {
         b.setAttribute('aria-disabled', String(!sticky));
         b.dataset.tip = sticky ? t('practiceKeys.stickyTip') : t('practiceKeys.stickyNeeds', { n: MIN_HAND_KEYS });
@@ -126,6 +128,7 @@ export function openPracticeKeys(): void {
     hint.textContent = short ? t('practiceKeys.needLetters', { n: MIN_LETTERS }) : '';
   }
   paint();
+  const offVoices = speech.onVoices(paint);
 
   const close = modal(h('div', { class: 'practice-keys' },
     h('h2', {}, t('practiceKeys.title')),
@@ -137,5 +140,8 @@ export function openPracticeKeys(): void {
     h('div', { class: 'pk-row' }, count),
     h('label', { class: 'pk-slider' }, h('span', {}, t('practiceKeys.slider')), slider, stepLabel),
     hint,
-    h('div', { class: 'row pk-actions' }, start, settings.el)), { cls: 'practice-keys-modal', onClose: () => settings.dispose() });
+    h('div', { class: 'row pk-actions' }, start, settings.el)), { cls: 'practice-keys-modal', onClose: () => {
+    offVoices();
+    settings.dispose();
+  } });
 }

@@ -150,7 +150,7 @@ const SECTIONS: { id: string; groups: GroupDef[] }[] = [
       'parent.autoWordLenHint', 'parent.autoHint', 'parent.noDiacritics', 'parent.noDiacriticsHint', 'parent.noTimePressure', 'parent.noTimePressureHint', 'parent.appTips',
       'parent.appTipsHint', 'parent.wardrobeLimit', 'parent.wardrobeLimitHint', 'parent.wardrobeBalance', 'parent.sessionMinutes', 'parent.breaksLocked', 'parent.breaksLockedHint', 'parent.minutes', 'parent.guide',
       'parent.guideAuto', 'parent.guideOn', 'parent.guideOff', 'parent.guideLocked'),
-    g('parent-look', 'parent.sfx', 'parent.music', 'parent.speakTyped', 'parent.speakTypedHint', 'parent.font', 'parent.largeText', 'parent.reduceMotion',
+    g('parent-look', 'parent.sfx', 'parent.music', 'parent.speakTyped', 'parent.speakTypedHint', 'parent.noVoice', 'parent.font', 'parent.largeText', 'parent.reduceMotion',
       'parent.highContrast', 'parent.graphics', 'parent.graphicsAuto', 'parent.graphicsFull', 'parent.graphicsSimple', 'parent.graphicsHint', 'parent.autoFullscreen', 'parent.autoFullscreenHint', 'parent.keyFont', 'parent.keyFontHint',
       'parent.hudAccuracy', 'parent.hudRhythm', 'parent.hudSpeed', 'parent.hudHint'),
     g('parent-lock', 'parent.lock.*'),

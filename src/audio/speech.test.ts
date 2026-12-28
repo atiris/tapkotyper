@@ -8,12 +8,12 @@ describe('voice picker', () => {
     { name: 'en-local', lang: 'en_GB', localService: true },
   ];
 
-  it('takes a local voice of the language first', () => {
+  it('takes the local voice of the language, not an online one before it', () => {
     expect(pickVoice(voices, 'en')?.name).toBe('en-local');
   });
 
-  it('takes any voice of the language when none is local', () => {
-    expect(pickVoice(voices, 'sk')?.name).toBe('sk-online');
+  it('has none when the language has only online voices', () => {
+    expect(pickVoice(voices, 'sk')).toBeNull();
   });
 
   it('has none for a language without voices', () => {

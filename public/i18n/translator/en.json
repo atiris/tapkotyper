@@ -1299,6 +1299,7 @@
     "parent.music": "Settings, Settings tab: the label of the music volume slider.",
     "parent.speakTyped": "Settings, Settings tab: the title of the switch for reading typed words aloud.",
     "parent.speakTypedHint": "Settings, Settings tab: the note under the read typed words aloud switch.",
+    "parent.noVoice": "Settings, Settings tab: note shown when the computer has no voice of its own for the language, so nothing is read aloud.",
     "parent.font": "Settings, Settings tab: the label of the font select.",
     "parent.largeText": "Settings, Settings tab: the title of the large text switch.",
     "parent.reduceMotion": "Settings, Settings tab: the title of the reduce motion switch.",

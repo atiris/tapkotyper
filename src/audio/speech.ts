@@ -1,11 +1,11 @@
-/** Reading aloud with the browser's speech voices (they work offline). */
+/** Reading aloud with the voices of the device. An online voice is never used: the text would leave the browser. */
 
 const RATE = 0.9;
 
-/** The voice for a language (its primary subtag, `de` of `de-AT`): a local one, else any such voice. */
+/** The device's own voice for a language (its primary subtag, `de` of `de-AT`), else null. */
 export function pickVoice<V extends { lang: string; localService: boolean }>(voices: V[], lang: string): V | null {
-  const fits = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang.toLowerCase().split('-')[0]));
-  return fits.find((v) => v.localService) ?? fits[0] ?? null;
+  const primary = lang.toLowerCase().split('-')[0];
+  return voices.find((v) => v.localService && v.lang.toLowerCase().replace('_', '-').startsWith(primary)) ?? null;
 }
 
 class Speech {

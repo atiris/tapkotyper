@@ -1,5 +1,6 @@
 import { loadFailed } from '../ui/load-failed';
 import { app, applyProfileLook, go, loadPlayerWords, profileLayout, saveProfile, selectProfile, useLanguage } from '../app/app';
+import { speech } from '../audio/speech';
 import { langOptions, locale, t } from '../i18n/i18n';
 import { ownLangs, ownRef } from '../i18n/own-langs';
 import { ENTER, LAYOUTS, LAYOUT_IDS, allKeys, rowPresets } from '../keyboard/layouts';
@@ -170,6 +171,7 @@ function settingsTab(p: Profile): HTMLElement {
       field(t('parent.sfx'), range(s.sfxVolume, 0, 1, 0.1, (v) => { s.sfxVolume = v; save(); }, (v) => `${Math.round(v * 100)} %`)),
       field(t('parent.music'), range(s.musicVolume, 0, 1, 0.1, (v) => { s.musicVolume = v; save(); }, (v) => `${Math.round(v * 100)} %`)),
       switchField(t('parent.speakTyped'), check(s.speakTyped, (v) => { s.speakTyped = v; save(); }), t('parent.speakTypedHint')),
+      noVoiceNote(),
       field(t('parent.font'), select<FontChoice>(s.font, [['lexend', 'Lexend'], ['atkinson', 'Atkinson Hyperlegible'], ['opendyslexic', 'OpenDyslexic']], (v) => { s.font = v; save(); })),
       switchField(t('parent.keyFont'), check(s.keyFont, (v) => { s.keyFont = v; save(); }), t('parent.keyFontHint')),
       switchField(t('parent.largeText'), check(s.largeText, (v) => { s.largeText = v; save(); })),
@@ -180,6 +182,16 @@ function settingsTab(p: Profile): HTMLElement {
       switchField(t('parent.hudSpeed'), check(s.hudSpeed, (v) => { s.hudSpeed = v; save(); }), t('parent.hudHint')),
       field(t('parent.graphics'), select<GraphicsChoice>(s.graphics, [['auto', t('parent.graphicsAuto')], ['full', t('parent.graphicsFull')], ['simple', t('parent.graphicsSimple')]], (v) => { s.graphics = v; save(); }), t('parent.graphicsHint')),
       switchField(t('parent.autoFullscreen'), check(s.autoFullscreen, (v) => { s.autoFullscreen = v; save(); }), t('parent.autoFullscreenHint'))));
+}
+
+/** Shown while the device has no voice for the language, so nothing is read aloud. */
+function noVoiceNote(): HTMLElement {
+  const note = h('p', { class: 'hint', role: 'status' }, t('parent.noVoice'));
+  const paint = () => { note.hidden = speech.available(locale()); };
+  paint();
+  // Voices load late; the first change after the panel is gone ends the listening.
+  const off = speech.onVoices(() => (note.isConnected ? paint() : off()));
+  return note;
 }
 
 /**

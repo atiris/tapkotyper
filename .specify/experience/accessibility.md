@@ -46,10 +46,11 @@
 - Every top button is explained, drawn as it looks, on the [help page](help.md).
 - **Reading aloud** (off by default, per profile): a round button left of the keyboard
   button in the level bar switches it. It reads only the targets, each when it becomes
-  the one to type, with the browser's own voice of the profile language, a little slower
-  than normal. The narrator's lines, cards and results are not read by the voice (screen readers
+  the one to type, with a voice of the device for the profile language (never an online one), a
+  little slower than normal. The narrator's lines, cards and results are not read by the voice (screen readers
   still get them). Pause and leaving the level stop it. Without such a voice the button
-  is not shown, nor in a dictation run, where the voice always says the targets.
+  is not shown and the settings say that one can be added in the computer's language settings;
+  nor is it shown in a dictation run, where the voice always says the targets.
 
 ## Why
 - Learners should keep their hands on the keyboard: reaching for the mouse breaks the home

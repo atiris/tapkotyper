@@ -377,6 +377,10 @@ export class LevelRuntime {
       return;
     }
     if (this.def.task) return this.prepareTask(host, this.def.task);
+    // Without a voice of the language a dictation runs as copy typing (a mixed run as memory), and the card says so.
+    const noVoice = this.reading.dictating && !speech.available(locale());
+    const voiceNote = noVoice ? t(this.style === 'mixed' ? 'level.noVoiceMemory' : 'level.noVoice') : undefined;
+    if (noVoice) this.style = this.style === 'mixed' ? 'memory' : 'copy';
     // The placement check teaches no keys and gives no tip: it only asks to type.
     const teaches = !this.opts.keys && this.def.kind !== 'placement';
     let tip: string | undefined;
@@ -390,10 +394,6 @@ export class LevelRuntime {
       if (!shown) return;
       this.shownKeys = shown;
     }
-    // Without a voice of the language a dictation runs as copy typing (a mixed run as memory), and the card says so.
-    const noVoice = this.reading.dictating && !speech.available(locale());
-    const voiceNote = noVoice ? t(this.style === 'mixed' ? 'level.noVoiceMemory' : 'level.noVoice') : undefined;
-    if (noVoice) this.style = this.style === 'mixed' ? 'memory' : 'copy';
     this.core.style = this.style;
     this.words.heard = this.reading.dictating;
     // The `important` sound level plays here: Rytmus is played to its music, a dictation is heard.

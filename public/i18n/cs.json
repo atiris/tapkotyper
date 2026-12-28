@@ -1439,6 +1439,7 @@
     "music": "Hudba",
     "speakTyped": "Číst napsaná slova",
     "speakTypedHint": "U „Jen chci psát“ počítač nahlas přečte, co student napsal (když je zapnuté čtení nahlas). Čte se jen v tomto prohlížeči, nic se neukládá ani neposílá. Seznam zakázaných slov nemáme: nikdy není úplný a blokuje i nevinná slova. Pokud nechceš, aby se četlo, vypni to tady.",
+    "noVoice": "Tento počítač nemá pro tento jazyk žádný hlas, proto se nic nečte nahlas. Hlas můžeš přidat v jazykovém nastavení počítače.",
     "font": "Písmo",
     "largeText": "Velké písmo",
     "reduceMotion": "Méně pohybu",

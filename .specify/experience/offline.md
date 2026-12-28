@@ -11,6 +11,8 @@
   closed. Music is not installed up front: the tracks
   of the worlds played are kept as they play. The teacher's page works offline too: scanning,
   links, history and `.tapko` files need no connection.
+- **A file that does not load** (a weak line on the first visit): the game tries again, then says so with
+  a button to try once more and a way to the map. Never an empty page, never made-up words in place of a word list.
 
 - **Install offer:** once, never on the first day: only after the game was opened on three
   different days, and when the browser can install it, the map offers to install it as a web

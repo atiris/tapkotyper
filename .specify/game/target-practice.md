@@ -24,7 +24,8 @@
   stay up until the first throw, so a child has time to read them.
   It flies slowly and steadily through 4 soap-bubble rings toward the target; each ring and
   the target carry a word rich in the trained letters (5 words a throw), never of those
-  letters alone while another word is there. The words grow from the shortest allowed length
+  letters alone while another word is there. A punctuation mark or a digit among the trained keys
+  comes too: a short word with its mark, a short group of digits. The words grow from the shortest allowed length
   to the longest (one letter longer in the second half when both are the same). Each word gets
   the time a word of its length needs at the child's pace; typing it in time lets the thing
   pass the ring. The thing heads for the next ring; only in the second half of the way, while

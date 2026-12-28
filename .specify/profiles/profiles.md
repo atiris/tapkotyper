@@ -41,7 +41,11 @@
   Import validates the file and never silently overwrites (it asks: replace or keep both).
   A player can also move by link ([teacher-links.md](teacher-links.md)).
 - While the game is in alpha, stored data has no version and no migrations: missing fields
-  get their defaults on load and broken parts are dropped.
+  get their defaults on load and broken parts are dropped, so one damaged player never keeps the others from playing.
+- The game open twice (a teacher's link in a new tab, the installed app beside the browser) loses nothing:
+  each tab takes over what the other saved.
+- Without the browser's storage the game still plays; it says once, calmly, that progress is not kept.
+  The browser is asked to keep the players' data.
 - Every player has an address (`#/p/<id>`, plus `/wardrobe`, `/settings`), so a
   link or desktop shortcut opens that child's map directly; the browser's back and forward
   buttons move between screens. A level's address names its world first, as the map numbers

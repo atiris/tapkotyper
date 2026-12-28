@@ -5,14 +5,17 @@
 - Wrong key: the target letter gently wobbles, the expected key glows on the keyboard,
   and the narrator may give a short hint. Nothing is lost; the child simply types the right key.
 - After three mistakes on one key, the narrator shows which key it is and which finger presses it;
-  play goes on, with no extra practice in between.
+  play goes on, with no extra practice in between. The hint takes the place of an encouragement still shown.
+- **Caps Lock** on: the narrator says so and the key lights up on the keyboard; letters wrong only by their
+  case are not mistakes and count nowhere. A child cannot find the reason alone.
 - Results show accuracy first (stars for clean words), speed only as a personal trend
   ("faster than last week"), never compared with other children.
 - A parent switch "no time pressure" turns every timed element into an untimed one.
 - Speed counts only real moves between keys: pressing the same key again
   ("ffff") adds nothing to the speed ring, the session's characters per minute or the
   day's reaction times. The ring opens below its top, follows the real pace and sinks
-  within a few seconds once typing slows down or stops.
+  within a few seconds once typing slows down or stops. The speed saved and shown after a level is
+  the mean over the whole level, letters by the time of typing them, not the ring's last moment.
 - **Three measures, in the owner's order of goals:** every level kind (story levels, the parrot,
   the target range, Rytmus, own practice, free typing, tasks) shows the same three rings in its top
   bar, after the progress bar: **Presnosť** (the level's share of right keys, a check at 100 %),

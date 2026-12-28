@@ -18,8 +18,8 @@
   phrase above the character for a few seconds, and the line is cleared. A full line (32 characters)
   is shown as soon as the next key comes. Backspace removes the last typed character.
   While nothing is typed or shown, the line says what to do.
-- The text is read aloud when reading aloud is on, the browser has a voice for the
-  language, and the parent setting "Read typed words aloud" allows it (on by default); with
+- The text is read aloud when reading aloud is on, the device itself has a voice for the
+  language (an online voice is not used), and the parent setting "Read typed words aloud" allows it (on by default); with
   it off the reading-aloud button is hidden here. Screen readers hear the shown text.
 - Only keys the layout types count (letters, digits, space, punctuation, diacritics).
   Free typing has no task, so it cannot tell good typing from mashing one or two keys:

@@ -2,12 +2,13 @@
 
 ## What
 - Keys unlock gradually, starting from the home row (`f j` with the space bar, then `d k`,
-  `s l`, `a` and `ô`/`;`), then the upper row, the lower row, then (Slovak) the diacritics
+  `s l`, `a` and, in Slovak, `ô`), then the upper row, the lower row, then (Slovak) the diacritics
   track, and digits last.
 - Space, period and comma are part of the letter path, not a track after it: space with the
   first pair, `.` after `r u`, `,` after `n` (US: `'` right after it), `?` after the last
   letter (Slovak `-` too, US `:`), Slovak `!` and `:` after the first diacritic `á`, US `!`
-  and `-` with the digits.
+  and `-` with the digits. The US `;` is not taught: no word of a child holds it. Every key of the path
+  comes in the targets of its lesson, or it would hold the next ones back for good.
 - Capitals come in the middle, in two steps: the left Shift (capitals of right-hand letters)
   after `p`, the right Shift (left-hand letters) after `z` (US `y`). Each Shift is its own
   lesson key, measured on the capitals it serves. Capital accented letters appear only when
@@ -35,7 +36,7 @@
   (4 stars). A hero's journey keeps its own star steps; 5 stars are from 98.5 %.
   The parent can override and pick the active keys by hand.
 - Enter now and then: once the key under the right little finger on the home row (`ô`,
-  US `;`) is unlocked, about one target in 20 (a word or a phrase) ends with an Enter mark `↵`
+  US `'`) is unlocked, about one target in 20 (a word or a phrase) ends with an Enter mark `↵`
   (never two in a row, at most two per story level; own practice the same rate without a
   cap). After the letters the target waits for Enter. Not in drills, levels of single
   letters, the main gate's code or free typing; a phrase split into parts carries it on

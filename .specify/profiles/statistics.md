@@ -123,6 +123,8 @@
 - **Maintenance:** the maxima shown (stars 375, chest 72) follow from the levels, worlds and
   range things; when their number changes, the new maximum must be shown and written here
   (a unit test pins both numbers, so a change cannot slip by).
+- Keys to practise are only those not going well yet (under the "going well" bound): fewer than three, or none, is a good answer.
+  The teacher's summary of a set names the keys weak for most students.
 
 ## Why
 - Statistics a parent or teacher reads must be the child's own typing; a level passed by a

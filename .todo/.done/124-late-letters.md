@@ -20,3 +20,6 @@ Progress (2026-12-28)
 
 ## Finish
 `npm run test:affected`.
+
+## Done - 2026-12-28
+Shipped: `LateKeys` wired into the runtime, with unit and real-mode tests; `npm run test:affected` green (32 e2e) and a check on the wind level in the browser. Nothing left out.

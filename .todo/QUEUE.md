@@ -6,7 +6,6 @@ each in its own clean session. One line per plan in `.todo/`:
 listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line.
 
-- [P2] 124-late-letters.md - one slip counts as one slip
 - [P2] 125-true-speed.md - parents and teachers read this number
 - [P2] 126-relief-swamp-spells.md - a wall in world 3 for a child with many mistakes
 - [P2] 127-relief-wind-invitations.md - the same for the wind, and the empty party text

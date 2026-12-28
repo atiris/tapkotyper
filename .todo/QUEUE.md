@@ -6,7 +6,6 @@ each in its own clean session. One line per plan in `.todo/`:
 listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line.
 
-- [P2] 121-caps-lock.md - every letter is wrong and nobody says why
 - [P2] 122-load-failures.md - first visits on weak school lines
 - [P2] 123-save-failures.md - after 116, same file
 - [P2] 124-late-letters.md - one slip counts as one slip

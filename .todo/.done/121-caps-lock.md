@@ -18,4 +18,7 @@ Decisions
 ## Progress
 - 2026-12-28 Step 1 done. tsc, unit suite (833), `i18n --missing` 0, specs caps, narrator, sticky, practice-keys and free-type green. New `e2e/caps.spec.ts` with its `RULES` line.
 - Decisions: the slip rule and the 8 s repeat live in `src/input/caps.ts`; the line has `story` rank and leaves the bubble at the first press without Caps Lock; a slip breaks the evenness streak; in free typing any cased letter under Caps Lock brings the line. The get-ready card and control-key cards take no letters as right or wrong by case, so they are unchanged.
-- Open: only Finish (full `npm run test:affected`, about 15 min with `play.spec`, and the browser look at the line and the lit key).
+- 2026-12-28 Finish: npm run test:affected -- --base 9466451 green (64 e2e specs); line and lit key checked in the browser on a key card and in a level.
+
+## Done - 2026-12-28
+Shipped: a letter wrong only by case under Caps Lock costs nothing, the line names Caps Lock and the key lights up. Nothing left out.

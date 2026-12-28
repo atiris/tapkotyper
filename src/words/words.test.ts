@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { LAYOUTS, LAYOUT_IDS } from '../keyboard/layouts';
-import { advanceLesson, lessonOrder, newestGroup, shiftKeyOf } from '../learning/lessons';
+import { advanceLesson, isLetterKey, lessonGroups, lessonOrder, newestGroup, shiftKeyOf } from '../learning/lessons';
 import { type LayoutId, emptyKeyStat } from '../storage/schema';
 import { newProfile } from '../storage/store';
 import { WordSource, filterWords, loadWords, heardSafe, isBlocked, parseOwnWords, textPhrases, typableText, untypableWords } from './words';
@@ -188,7 +188,8 @@ describe('phrases', () => {
   });
 
   it('starts about one target in six with a capital, every one once the Shifts are mastered', () => {
-    const keys = [...KNOWN, 'ShiftL', 'ShiftR'];
+    // Only letters the words hold: a stray one's made-up word takes no capital.
+    const keys = [...'dkslaeiuotnh .,', 'ShiftL', 'ShiftR'];
     const caps = (mastery: number) => {
       const src = new WordSource(BIG, { keys, len: [2, 6], noDiacritics: false, layout: SK, shiftMastery: { ShiftL: mastery, ShiftR: mastery }, seed: 15 });
       const list = sample(src, 2000, 4);
@@ -202,7 +203,7 @@ describe('phrases', () => {
   });
 
   it('uses the dictionary names and the learned Shift while it is new', () => {
-    const src = new WordSource(WORDS, { keys: [...KNOWN, 'ShiftL'], len: [2, 6], noDiacritics: false, layout: SK, focus: ['ShiftL'], seed: 16 });
+    const src = new WordSource(WORDS, { keys: [...'jdkslaôheiruotn .,', 'ShiftL'], len: [2, 6], noDiacritics: false, layout: SK, focus: ['ShiftL'], seed: 16 });
     const list = sample(src, 500, 2);
     const caps = list.filter((w) => w[0] !== w[0].toLowerCase());
     expect(caps.length / list.length).toBeGreaterThan(0.4);
@@ -331,6 +332,75 @@ describe('Czech word list', () => {
     const heard = [10, 20, 30].map((n) => filterWords(dict, letters(n), [2, 8]).filter((w) => heardSafe(w, 'cs')).length);
     console.log('Czech dictation words by keys:', heard);
     expect(heard[2]).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('the letter or digit being learned comes often', () => {
+  const load = (l: string) => (JSON.parse(readFileSync(`public/words/${l}.json`, 'utf8')) as { words: string[] }).words.map((w) => w.normalize('NFC'));
+  const lists: [LayoutId, string[]][] = [['sk-qwertz', load('sk')], ['cz-qwertz', load('cs')], ['us-qwerty', load('en')]];
+  const RUNS = 10;
+
+  it.each(lists)('%s: at least 8 presses per 20 three-word targets, in at most 60 %% of words, under 1 ms a target', (id, dict) => {
+    const keys: string[] = [];
+    let spent = 0;
+    let made = 0;
+    for (const group of lessonGroups(id)) {
+      keys.push(...group);
+      // Letters no word holds come in made-up words (`strays`).
+      for (const key of group.filter((k) => dict.some((w) => w[0] === w[0].toLowerCase() && w.includes(k)) && isLetterKey(k))) {
+        let presses = 0;
+        let words = 0;
+        let holding = 0;
+        for (let seed = 1; seed <= RUNS; seed++) {
+          const src = new WordSource(dict, { keys: [...keys], focus: group, len: [2, 6], noDiacritics: false, layout: LAYOUTS[id], seed });
+          const start = performance.now();
+          const targets = Array.from({ length: 20 }, () => src.next(new Set(), undefined, 3).toLowerCase());
+          spent += performance.now() - start;
+          made += targets.length;
+          for (const w of targets.join(' ').split(/[^\p{L}']+/u).filter(Boolean)) {
+            words++;
+            if (w.includes(key)) holding++;
+            presses += [...w].filter((c) => c === key).length;
+          }
+        }
+        expect(presses / RUNS, `presses of ${key}`).toBeGreaterThanOrEqual(8);
+        // With fewer words than that the targets are letter patterns and made-up words.
+        if (filterWords(dict, new Set(keys), [2, 6]).length >= 40) expect(holding / words, `words with ${key}`).toBeLessThanOrEqual(0.6);
+      }
+    }
+    expect(spent / made).toBeLessThan(1);
+  });
+
+  it('gives about half of the targets as digit groups, half of their digits the one in focus', () => {
+    const keys = [...'fjdkslaeiruotnh', '1', '2', '3'];
+    const run = (focus: string[]) => {
+      const src = new WordSource(BIG, { keys, focus, len: [2, 6], noDiacritics: false, seed: 19 });
+      const digits = Array.from({ length: 2000 }, () => src.next()).filter((t) => /^\d+$/.test(t));
+      const all = digits.join('');
+      return { share: digits.length / 2000, three: [...all].filter((c) => c === '3').length / all.length };
+    };
+    const learning = run(['3']);
+    // A little under the 45 %: a short group just given is drawn again.
+    expect(learning.share).toBeGreaterThan(0.35);
+    expect(learning.share).toBeLessThan(0.5);
+    expect(learning.three).toBeGreaterThan(0.45);
+    expect(learning.three).toBeLessThan(0.55);
+    expect(run([]).share).toBeGreaterThan(0.11);
+    expect(run([]).share).toBeLessThan(0.19);
+  });
+
+  it('brings a mastered letter no dictionary word holds only rarely, without accents or a capital', () => {
+    const keys = [...'dkslaeiuotnhôé', 'ShiftL', 'ShiftR'];
+    const stray = (opts: { focus?: string[]; mastered?: string[] }) => {
+      const src = new WordSource(BIG, { keys, len: [2, 6], noDiacritics: false, layout: SK, shiftMastery: { ShiftL: 1, ShiftR: 1 }, seed: 20, ...opts });
+      const list = Array.from({ length: 1000 }, () => src.next());
+      const found = list.filter((w) => /[ôé]/i.test(w));
+      for (const w of found) expect(w).toBe(w.toLowerCase());
+      return found.length / list.length;
+    };
+    expect(stray({})).toBeGreaterThan(0.15);
+    expect(stray({ mastered: ['ô', 'é'] })).toBeLessThan(0.07);
+    expect(stray({ mastered: ['ô', 'é'], focus: ['ô'] })).toBeGreaterThan(0.15);
   });
 });
 

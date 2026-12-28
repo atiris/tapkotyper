@@ -100,6 +100,8 @@ export interface WordOptions {
   focus?: string[];
   /** The keyboard; capitals need it (which Shift, can it be typed). */
   layout?: Layout;
+  /** Keys the child has mastered: a letter no word holds comes only rarely then. */
+  mastered?: string[];
   /** 0..1 how well each Shift goes; capitals grow from 1 target in 6 to every phrase start. */
   shiftMastery?: Record<string, number>;
   /** The parent's (or a task's) own words and text. */
@@ -183,8 +185,18 @@ const REAL_MIN = 8;
 /** Below this many dictionary words a word comes at most USES_MAX times; then made-up words fill in. */
 const SMALL_POOL = 40;
 const USES_MAX = 2;
-/** Share of targets that are made-up words with a known letter none of the dictionary words holds. */
+/**
+ * Share of targets that are made-up words with a known letter none of the dictionary words holds: while such a letter
+ * is in focus or not mastered, and once it is mastered.
+ */
 const STRAY_SHARE = 0.2;
+const STRAY_MASTERED_SHARE = 0.04;
+/** The random words a pick weighs; with a focus letter half of them hold it. */
+const SAMPLE = 16;
+/** Share of targets that are digit groups; with a digit in focus more, and the share of their digits that are that digit. */
+const DIGIT_SHARE = 0.15;
+const DIGIT_FOCUS_SHARE = 0.45;
+const DIGIT_FOCUS_DIGITS = 0.5;
 
 /** Every letter some word of a dictionary holds, its names apart (they come only with a capital), worked out once per dictionary. */
 const heldLetters = new WeakMap<string[], Set<string>>();
@@ -205,6 +217,11 @@ export class WordSource {
   private pool: string[];
   /** Known letters that no word of the dictionary holds (ô among English words): they come only in made-up words. */
   private strays: string[];
+  /** The stray letters in focus or not mastered yet, and the mastered others. */
+  private dueStrays: string[];
+  private masteredStrays: string[];
+  /** The words of a word pool by the letters they hold; made when first needed. */
+  private byLetter = new WeakMap<string[], Map<string, string[]>>();
   /** Dictionary words a dictation says: no apostrophe, spelled as heard; made when first needed. */
   private heardWords: string[] | null = null;
   private digits: string[];
@@ -242,6 +259,9 @@ export class WordSource {
     this.pool = filterWords(dict, set, len);
     const held = lettersOf(dict);
     this.strays = this.letters.filter((c) => !held.has(c));
+    const mastered = new Set(opts.mastered);
+    this.dueStrays = this.strays.filter((c) => this.focus.has(c) || !mastered.has(c));
+    this.masteredStrays = this.strays.filter((c) => !this.dueStrays.includes(c));
     this.digits = opts.keys.filter((k) => DIGITS.has(k));
     this.space = this.keys.has(SPACE);
     const lay = opts.layout;
@@ -323,8 +343,9 @@ export class WordSource {
   private candidate(maxLen: number, words: number, minWords: number): string {
     const r = this.rng;
     // A sentence stays words; other targets are now and then a digit group.
-    if (this.digits.length && !this.heard && minWords <= 2 && r.chance(0.15)) {
-      return Array.from({ length: r.int(1, Math.min(3, maxLen)) }, () => r.pick(this.digits)).join('');
+    const digitFocus = this.digits.filter((d) => this.focus.has(d));
+    if (this.digits.length && !this.heard && minWords <= 2 && r.chance(digitFocus.length ? DIGIT_FOCUS_SHARE : DIGIT_SHARE)) {
+      return this.digitGroup(maxLen, digitFocus.length ? r.pick(digitFocus) : null);
     }
     const focusList = [...this.focus].filter((k) => this.letters.includes(k));
     const focus = focusList.length ? r.pick(focusList) : null;
@@ -337,6 +358,13 @@ export class WordSource {
     list[0] = this.capitalize(list[0], perWord, focus, n > 1);
     if (words <= 1) return list[0];
     return this.punctuate(list);
+  }
+
+  private digitGroup(maxLen: number, focus: string | null): string {
+    const r = this.rng;
+    const others = this.digits.filter((d) => d !== focus);
+    const digit = () => (focus && (!others.length || r.chance(DIGIT_FOCUS_DIGITS)) ? focus : r.pick(others));
+    return Array.from({ length: r.int(1, Math.min(3, maxLen)) }, digit).join('');
   }
 
   /** How many words: one before space is known; story targets one or two, calm modes two to four, sentences as asked. */
@@ -359,7 +387,8 @@ export class WordSource {
       if (own.length) return r.pick(own);
     }
     const real = this.pool.length >= REAL_MIN;
-    if (real && this.strays.length && r.chance(STRAY_SHARE)) return this.strayWord(maxLen);
+    if (real && this.dueStrays.length && r.chance(STRAY_SHARE)) return this.strayWord(maxLen, this.dueStrays);
+    if (real && this.masteredStrays.length && r.chance(STRAY_MASTERED_SHARE)) return this.strayWord(maxLen, this.masteredStrays);
     if (real && (!this.opts.pseudo || r.chance(this.pool.length >= 40 ? 0.9 : 0.6))) return this.pickReal(maxLen, focus);
     return this.pseudo(maxLen, focus);
   }
@@ -376,8 +405,11 @@ export class WordSource {
   /** A capital only at the start: a name, or the first word; more often as the Shift gets better. */
   private capitalize(first: string, maxLen: number, focus: string | null, inPhrase: boolean): string {
     const r = this.rng;
+    // A made-up word with a stray letter stays as it is: no capital on top.
+    const stray = (w: string) => this.strays.some((c) => w.includes(c));
+    if (stray(first)) return first;
     const learning = [SHIFT_L, SHIFT_R].filter((k) => this.focus.has(k) && this.keys.has(k));
-    const serves = (w: string) => learning.includes(this.shiftFor(w[0]) ?? '');
+    const serves = (w: string) => !stray(w) && learning.includes(this.shiftFor(w[0]) ?? '');
     let word = first;
     // While a Shift is learned, look for a start it serves.
     for (let i = 0; learning.length && i < 6 && !serves(word); i++) word = this.word(maxLen, focus, inPhrase);
@@ -413,35 +445,60 @@ export class WordSource {
     return this.heardWords;
   }
 
-  /** Weighted pick from a random sample of real words. */
+  /**
+   * Weighted pick from a random sample of real words. With a focus letter half of the sample holds it (a rare letter's
+   * words are seldom among random ones); when none of them fits the length, the shortest ones do.
+   */
   private pickReal(maxLen: number, focus: string | null): string {
     const pool = this.realPool(this.heard ? this.heardPool() : this.pool);
     if (!pool.length) return this.heard ? this.weightedLetter(focus) : this.pseudo(maxLen, focus);
-    let sample: string[] = [];
-    for (let i = 0; i < 16; i++) {
+    const holding = focus ? this.holding(pool, focus) : [];
+    // Its words are used up (`gala` alone holds an early g): made-up ones bring it on. A dictation and a stray letter have their own way.
+    if (focus && !holding.length && !this.heard && !this.strays.includes(focus) && this.rng.chance(0.5)) return this.madeUp(maxLen, focus);
+    let fit = holding.filter((w) => w.length <= maxLen);
+    if (!fit.length && holding.length) {
+      const shortest = holding.reduce((n, w) => Math.min(n, w.length), Infinity);
+      fit = holding.filter((w) => w.length === shortest);
+    }
+    const sample = fit.length ? Array.from({ length: SAMPLE / 2 }, () => this.rng.pick(fit)) : [];
+    // The other half without it, so it stays in about half of the words; a few tries, a word may need several.
+    const other = fit.length && holding.length < pool.length ? focus : null;
+    for (let i = 0; i < SAMPLE * 4 && sample.length < SAMPLE; i++) {
       const w = this.rng.pick(pool);
-      if (w.length <= maxLen) sample.push(w);
+      if (w.length <= maxLen && !(other && w.includes(other))) sample.push(w);
     }
     // Few short words among long ones: the short ones themselves before anything made up.
     if (!sample.length) {
       const short = pool.filter((w) => w.length <= maxLen);
-      sample = short.length ? Array.from({ length: 16 }, () => this.rng.pick(short)) : [];
-    }
-    if (!sample.length) return this.heard ? this.weightedLetter(focus) : this.pseudo(maxLen, focus);
-    // A rare letter's words (Czech `w`: `kiwi` alone) are seldom among the random ones: one of them is always in.
-    if (focus && !sample.some((w) => w.includes(focus))) {
-      const holding = pool.filter((w) => w.includes(focus) && w.length <= maxLen);
-      if (holding.length) sample.push(this.rng.pick(holding));
+      if (!short.length) return this.heard ? this.weightedLetter(focus) : this.pseudo(maxLen, focus);
+      for (let i = 0; i < SAMPLE; i++) sample.push(this.rng.pick(short));
     }
     const weights = sample.map((w) => {
       let s = 0;
       for (const c of w) s += this.opts.weights?.[c] ?? 1;
       let score = s / w.length;
-      if (focus && w.includes(focus)) score *= 3;
       if (this.recent.includes(w)) score *= 0.05;
       return score * score;
     });
     return sample[this.rng.weighted(weights)];
+  }
+
+  /** The words of the pool that hold the letter; an index for a big pool, which stays the same between picks. */
+  private holding(pool: string[], letter: string): string[] {
+    if (pool.length < SMALL_POOL) return pool.filter((w) => w.includes(letter));
+    let index = this.byLetter.get(pool);
+    if (!index) {
+      index = new Map();
+      for (const w of pool) {
+        for (const c of new Set(w)) {
+          const list = index.get(c);
+          if (list) list.push(w);
+          else index.set(c, [w]);
+        }
+      }
+      this.byLetter.set(pool, index);
+    }
+    return index.get(letter) ?? [];
   }
 
   /** The words still free to come: a small list's words come at most USES_MAX times each (a dictation keeps its few words rather than spell letters). */
@@ -461,21 +518,26 @@ export class WordSource {
     return w.slice(0, Math.max(1, maxLen));
   }
 
-  /** A made-up word holding one of the stray letters. */
-  private strayWord(maxLen: number): string {
-    const ch = this.rng.pick(this.strays);
+  /** A made-up word holding one of these stray letters, its other letters without accents. */
+  private strayWord(maxLen: number, strays: string[]): string {
+    const ch = this.rng.pick(strays);
+    return this.madeUp(maxLen, ch, this.letters.filter((c) => c === ch || !DIACRITICS.has(c)));
+  }
+
+  /** A made-up word, or a letter pattern, that holds the letter. */
+  private madeUp(maxLen: number, ch: string, letters = this.letters): string {
     for (let i = 0; i < 8; i++) {
-      const w = this.pseudo(maxLen, ch);
+      const w = this.pseudo(maxLen, ch, letters);
       if (w.includes(ch)) return w;
     }
     return this.drill(maxLen, ch);
   }
 
   /** Pronounceable pseudo-word from the allowed letters (consonant / vowel alternation). */
-  pseudo(maxLen: number, focus: string | null): string {
+  pseudo(maxLen: number, focus: string | null, letters = this.letters): string {
     const r = this.rng;
-    const vowels = this.letters.filter((c) => VOWELS.has(c));
-    const consonants = this.letters.filter((c) => !VOWELS.has(c));
+    const vowels = letters.filter((c) => VOWELS.has(c));
+    const consonants = letters.filter((c) => !VOWELS.has(c));
     if (!vowels.length || !consonants.length) return this.drill(Math.min(maxLen, 4), focus);
     const [min, max] = this.opts.len;
     for (let attempt = 0; attempt < 20; attempt++) {

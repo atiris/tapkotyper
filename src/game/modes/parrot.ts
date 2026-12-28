@@ -4,6 +4,7 @@ import { drawSprite, type G } from '../../gfx/draw';
 import { ease } from '../../engine/tween';
 import { t } from '../../i18n/i18n';
 import { LAYOUTS } from '../../keyboard/layouts';
+import { keyMastery } from '../../learning/lessons';
 import type { Profile } from '../../storage/schema';
 import { WordSource } from '../../words/words';
 import { BEAT_S, FLAP } from '../../ui/parrot-visit';
@@ -55,8 +56,9 @@ const SWAY = 2;
  */
 export function parrotWords(p: Profile, world: number, seed?: number): string[] {
   const size = parrotSizeOf(world);
+  const keys = parrotKeys(p, world);
   const src = new WordSource(app.words[p.settings.wordLang], {
-    keys: parrotKeys(p, world), len: size.len, noDiacritics: p.settings.noDiacritics, layout: LAYOUTS[p.layout], seed,
+    keys, len: size.len, noDiacritics: p.settings.noDiacritics, layout: LAYOUTS[p.layout], mastered: keys.filter((k) => keyMastery(p, k)), seed,
   });
   const words: string[] = [];
   for (let i = 0; words.length < size.words && i < 60; i++) {

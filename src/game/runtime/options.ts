@@ -1,6 +1,6 @@
 import { app } from '../../app/app';
 import { LAYOUTS } from '../../keyboard/layouts';
-import { SHIFT_L, SHIFT_R, activeKeys, isLetterKey, masteryLevel, newestGroup } from '../../learning/lessons';
+import { SHIFT_L, SHIFT_R, activeKeys, isLetterKey, keyMastery, masteryLevel, newestGroup } from '../../learning/lessons';
 import { keyWeights } from '../../learning/stats';
 import type { LangRef, Profile } from '../../storage/schema';
 import { OWN_SHARE, WordSource } from '../../words/words';
@@ -24,6 +24,7 @@ export function wordSource(p: Profile, lang: LangRef, drill?: string[], chosen?:
     weights: keyWeights(p, keys),
     focus: drill ?? (focus ?? newestGroup(p)).filter((k) => keys.includes(k)),
     layout: LAYOUTS[p.layout],
+    mastered: keys.filter((k) => keyMastery(p, k)),
     shiftMastery: Object.fromEntries([SHIFT_L, SHIFT_R].map((k) => [k, masteryLevel(p.stats.keys[k])])),
     lang,
     own: drill || chosen || focus ? undefined : { words: s.ownWords, text: s.ownText, share: OWN_SHARE[s.ownMix] },

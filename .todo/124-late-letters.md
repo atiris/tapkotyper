@@ -8,8 +8,15 @@ Decisions
 - The slip itself counts as today. Exact levels stay exact. The same rule covers a half-typed word that left the scene (`kit/approach.ts` release).
 
 ### Step 1 - The grace
-- [ ] A small pure class beside `src/game/typing.ts` with unit tests, wired where the runtime calls `wrongKey`
-- [ ] A test driving the real modes (copy row, both ribbons, wind) with a slip and two late letters at 250 ms: one word lost, one penalty
+- [x] A small pure class beside `src/game/typing.ts` with unit tests, wired where the runtime calls `wrongKey`
+- [x] A test driving the real modes (copy row, both ribbons, wind) with a slip and two late letters at 250 ms: one word lost, one penalty
+
+Progress (2026-12-28)
+- `src/game/late-keys.ts` (`LateKeys`), asked in `onChar` before the space rule (a late space of the old word must move the remainder on) and before the mode's verdict; `TypingCore.fits` tells whether the new target takes a key.
+- "Taken or restarted" is read from the word after `mode.onWrong`: gone, unselectable (a rushing gust) or fewer letters typed. No mode declares it. A half-typed word that leaves is caught around `mode.update`, so a path sign closed by its clock is covered too.
+- "The letter expected at the slip" may also be the one left out: the first late key may be the expected letter or the one after it.
+- A late letter equal to the first letter of the new word counts as right (the plan's rule), so the tests use words without repeated letters.
+- The mode tests (`late-keys.test.ts`) drive the mode classes with the runtime's key flow copied into the test, as `rhythm.test.ts` does.
 
 ## Finish
 `npm run test:affected`.

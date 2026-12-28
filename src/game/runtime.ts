@@ -37,6 +37,7 @@ import type { Narrator, Rank } from './narrator';
 import { PressureValve, childPace, perChar } from './pace';
 import { GAUGE_DAYS, Speed, gaugeTop } from './speed';
 import { Evenness } from './evenness';
+import { LateKeys } from './late-keys';
 import { completeLevel, completePlacement, completeStay, joinRuns } from './progress';
 import type { PlacementMode } from './modes/placement';
 import { offersPlacement } from '../learning/placement';
@@ -673,6 +674,7 @@ export class LevelRuntime {
   }
 
   private readonly caps = new CapsNotice();
+  private readonly late = new LateKeys();
 
   /**
    * Caps Lock: named and lit at a press it spoils (`spoiled`), which then counts for nothing (true);
@@ -697,6 +699,11 @@ export class LevelRuntime {
     if (!this.state.playing) return;
     if (this.capsKey(c, this.core.caseSlip(c.ch))) return this.evenness.break();
     this.ownKey();
+    // Letters still on their way to a word a slip took are no new mistakes.
+    if (this.late.drops(c.ch, c.time, this.core)) {
+      this.deadPending = false;
+      return;
+    }
     // A space between targets is a habit, not a mistake.
     if (c.ch === SPACE && !this.core.locked) return;
     const check = this.mode.checkKey(c.ch, c.time);
@@ -754,7 +761,9 @@ export class LevelRuntime {
     this.sfx(this.mode.wrongSfx);
     this.setMood('thinking', 1.2);
     this.friends.wrong();
+    const typed = target?.typed ?? 0;
     this.mode.onWrong(target);
+    if (target) this.late.taken(target, typed, c.time);
   }
 
   /** Backspace in a level: the started word is wiped and the child may start any word again. */
@@ -1103,7 +1112,10 @@ export class LevelRuntime {
     const hadFocus = !!this.core.focus();
     if (this.minActive && !this.countFixed) this.count = grownCount(this.count, this.mode.progress() * this.count, this.played, Math.max(3, this.maxActive + 1), this.minActive);
     this.mode.t += dt;
+    const started = this.core.locked, typed = started?.typed ?? 0;
     this.mode.update(dt);
+    // A half-typed word that left the scene: its letters may still be coming too.
+    if (started?.gone) this.late.taken(started, typed, performance.now());
     if (!hadFocus && this.core.focus()) this.typingReady();
     this.trackPace();
     this.superHelp?.tick(dt);

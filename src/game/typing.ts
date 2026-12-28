@@ -131,6 +131,13 @@ export class TypingCore {
     this.targets = this.targets.filter((t) => (!t.done && !t.gone) || keep(t));
   }
 
+  /** `ch` is right for the locked word, or starts a waiting one. */
+  fits(ch: string): boolean {
+    const t = this.locked;
+    if (t) return this.typable(t) && t.word[t.typed] === ch;
+    return this.active.some((o) => this.typable(o) && o.word[0] === ch);
+  }
+
   /** `ch` is wrong only by its case: the locked word's next letter, or the first one of a word waiting for it. */
   caseSlip(ch: string): boolean {
     if (this.locked) return this.typable(this.locked) && capsSlip(ch, true, this.locked.word[this.locked.typed]);

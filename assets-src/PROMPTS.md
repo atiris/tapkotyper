@@ -57,6 +57,9 @@ Notes from real Gemini runs; add new ones here.
 - Smaller stages of a pile with the big pile attached ("the same style, but half as big", even "draw ONLY these three things ... no wheel, no spring") came back as the attached pile almost unchanged, five times. An attachment works only when the new subject is clearly a different thing (a stack of three tires). For the stages, attach nothing: name the few things and their colors in words, and the style matches through the common prompt.
 - A BIGGER stage of a pile worked with the smaller pile attached ("the same pile, in exactly the same style, but bigger: add more screws, more sheets, more pipes"): it came back changed on the first try (2026-11-16). Only the smaller stages fail with an attachment. With "NO faces, NO eyes, no mouth" in the prompt no object of the set (tire, crate, can, spring, wheel, piles) got a face.
 - A crate that a game must fill from the side: an "open top" prompt drew a plain open box. Ask for the closed object seen from the front-left and say nothing about the hidden side; Gemini then draws no right wall.
+- The near space layer repeats across the sky, so it holds no single large body: a moon in it came
+  out as two or more identical ones that looked like the planets carrying words. It was painted
+  out of the raw file with the key color; a new picture says "no moon, no planet".
 - A motion word on an object ("bouncing", "running") makes Gemini add arms and legs. Say
   "no arms, no legs" when the object should stay an object.
 - Until 2026-11-16 the common prompt had a "friendly faces ... where the object has a face"

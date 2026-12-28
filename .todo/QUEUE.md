@@ -6,6 +6,5 @@ each in its own clean session. One line per plan in `.todo/`:
 listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line.
 
-- [P3] 131-placement-fast-typist.md - the check for those who already type
 - [P3] 132-space-moon.md - look only
 - [P3] 133-class-weak-keys.md - last: a small help for teachers

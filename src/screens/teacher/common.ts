@@ -74,7 +74,7 @@ export function setStats(rows: StoredResult[]) {
     tasks: [...new Set(rows.map((r) => r.title))].join(', '),
     ok: rows.filter(mastered).length,
     accuracy: average(rows, (r) => r.accuracy),
-    speed: average(rows, (r) => r.cpm),
+    speed: average(rows, (r) => r.cpm || undefined),
   };
 }
 

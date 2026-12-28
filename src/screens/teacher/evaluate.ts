@@ -1,4 +1,5 @@
 import { locale, t, tn } from '../../i18n/i18n';
+import { speedText } from '../../learning/stats';
 import { type ResultSet, type Sort, type TeacherStore, type Writer, type WriterKey, mastered, nextSort, sortWriters, writer } from '../../share/teacher';
 import { lineChart } from '../../ui/charts';
 import { button, closeButton, h, icon } from '../../ui/dom';
@@ -53,7 +54,7 @@ export function groupsPart(store: TeacherStore): Part {
             h('td', {}, t('teacher.unit.min', { n: r.minutes })),
             h('td', {}, statusPill(mastered(r))),
             h('td', {}, `${r.accuracy} %`),
-            h('td', {}, t('teacher.unit.cpm', { n: r.cpm }))))))))];
+            h('td', {}, t('teacher.unit.cpm', { n: speedText(r.cpm) }))))))))];
       })));
     const list = h('ul', { class: 'teacher-rows' }, ...sets.map((s) => {
       const rs = store.setResults(s);
@@ -90,7 +91,7 @@ export function setPart(store: TeacherStore, set: ResultSet): Part {
         tile(`${st.accuracy} %`, t('teacher.child.accuracy')),
         tile(String(st.speed), t('teacher.child.cpm'))),
       h('ul', { class: 'teacher-rows' }, ...store.sorted(rows, sort).map((r) => h('li', {}, h('button', { type: 'button', class: `teacher-row${r.intact ? '' : ' broken'}`, onClick: () => openPlace(`student/${r.student}`, true) },
-        h('span', { class: 'teacher-row-main' }, h('b', {}, r.name, brokenMark(r), lockMark(r)), h('span', { class: 'hint' }, [r.title, t('teacher.unit.min', { n: r.minutes }), t('teacher.unit.cpm', { n: r.cpm })].join(' · '))),
+        h('span', { class: 'teacher-row-main' }, h('b', {}, r.name, brokenMark(r), lockMark(r)), h('span', { class: 'hint' }, [r.title, t('teacher.unit.min', { n: r.minutes }), t('teacher.unit.cpm', { n: speedText(r.cpm) })].join(' · '))),
         h('span', { class: 'teacher-row-side' }, h('b', {}, `${r.accuracy} %`), statusPill(mastered(r))),
         h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'))))),
     ],
@@ -169,7 +170,7 @@ export function studentsPart(store: TeacherStore): Part {
           h('td', {}, String(w.rows.length)),
           h('td', {}, w.last),
           h('td', {}, `${w.accuracy} %`),
-          h('td', {}, t('teacher.unit.cpm', { n: w.cpm })),
+          h('td', {}, t('teacher.unit.cpm', { n: speedText(w.cpm) })),
           h('td', {}, h('button', { type: 'button', class: 'chev-btn', 'aria-label': t('teacher.students.open'), onClick: open(w) }, '›'))))))),
       h('ul', { class: 'teacher-rows pickable' }, ...list.map((w) => h('li', {}, box(w),
         h('button', { type: 'button', class: `teacher-row${w.intact ? '' : ' broken'}`, onClick: open(w) },
@@ -194,6 +195,7 @@ export function studentPart(store: TeacherStore, key: string): Part {
   const w = writer(rows);
   const oldest = [...rows].reverse();
   const labels = oldest.map((r) => r.date);
+  const timed = oldest.filter((r) => r.cpm > 0);
   const tile = (value: string, label: string) => h('div', { class: 'child-tile' }, h('b', {}, value), h('span', {}, label));
   const toGroup = () => {
     view.students = w.group ?? '';
@@ -214,22 +216,22 @@ export function studentPart(store: TeacherStore, key: string): Part {
         closeButton(() => closePlace('eval/students'))),
       h('div', { class: 'child-tiles four' },
         tile(`${w.accuracy} %`, t('teacher.child.accuracy')),
-        tile(String(w.cpm), t('teacher.child.cpm')),
+        tile(String(speedText(w.cpm)), t('teacher.child.cpm')),
         tile(String(w.minutes), t('teacher.child.minutes')),
         tile(w.levels === undefined ? '-' : String(w.levels), t('teacher.child.levels'))),
       h('div', { class: 'student-body' },
         h('section', { class: 'student-trend' }, h('h3', {}, t('teacher.child.trend')),
           rows.length > 1 ? h('div', { class: 'child-charts' },
             lineChart(oldest.map((r) => r.accuracy), labels, '%', '#2f8a4f'),
-            lineChart(oldest.map((r) => r.cpm), labels, t('teacher.child.cpmUnit'), '#d9661f')) : h('p', { class: 'hint' }, t('teacher.student.oneHandIn'))),
+            lineChart(timed.map((r) => r.cpm), timed.map((r) => r.date), t('teacher.child.cpmUnit'), '#d9661f')) : h('p', { class: 'hint' }, t('teacher.student.oneHandIn'))),
         h('section', { class: 'student-hand-ins' }, h('h3', {}, t('teacher.child.handIns')),
           h('div', { class: 'teacher-table' }, h('table', {},
             h('thead', {}, h('tr', {}, ...['task', 'date', 'minutes', 'accuracy', 'speed', 'weak'].map((c) => h('th', { scope: 'col' }, t(c === 'speed' ? 'teacher.sets.speed' : `teacher.col.${c}`))))),
             h('tbody', {}, ...rows.map((r) => h('tr', { class: r.intact ? '' : 'broken' },
-              h('td', {}, r.title, brokenMark(r)), h('td', {}, r.date), h('td', {}, String(r.minutes)), h('td', {}, `${r.accuracy} %`), h('td', {}, String(r.cpm)), h('td', {}, weakLine(r.weak.slice(0, 3)))))))),
+              h('td', {}, r.title, brokenMark(r)), h('td', {}, r.date), h('td', {}, String(r.minutes)), h('td', {}, `${r.accuracy} %`), h('td', {}, String(speedText(r.cpm))), h('td', {}, weakLine(r.weak.slice(0, 3)))))))),
           h('ul', { class: 'teacher-rows' }, ...rows.map((r) => h('li', { class: `hand-in${r.intact ? '' : ' broken'}` },
             h('span', { class: 'hand-in-top' }, h('b', {}, r.title, brokenMark(r)), h('b', {}, `${r.accuracy} %`)),
-            h('span', { class: 'hint' }, [r.date, t('teacher.unit.min', { n: r.minutes }), t('teacher.unit.cpm', { n: r.cpm }), r.weak.length ? t('teacher.student.weak', { keys: weakLine(r.weak.slice(0, 3)) }) : ''].filter(Boolean).join(' · '))))))),
+            h('span', { class: 'hint' }, [r.date, t('teacher.unit.min', { n: r.minutes }), t('teacher.unit.cpm', { n: speedText(r.cpm) }), r.weak.length ? t('teacher.student.weak', { keys: weakLine(r.weak.slice(0, 3)) }) : ''].filter(Boolean).join(' · '))))))),
     ],
   };
 }

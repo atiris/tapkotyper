@@ -9,8 +9,17 @@ Decisions
 - Old saved days stay as they are; no migration.
 
 ### Step 1 - Measure and save
-- [ ] Code as decided, unit tests: a steady child at 83 a minute saves 83 +-2 whatever the last keys or the end scene do; bursts save the true mean
-- [ ] Every reader of `cpm` checked (`grep -n "cpm" src`): end card, stats, task result, teacher
+- [x] Code as decided, unit tests: a steady child at 83 a minute saves 83 +-2 whatever the last keys or the end scene do; bursts save the true mean
+- [x] Every reader of `cpm` checked (`grep -n "cpm" src`): end card, stats, task result, teacher
 
 ## Finish
 `npm run test:affected`.
+
+## Done - 2026-12-28
+
+Shipped: `Speed.average` (letters by the time of typing them, 0 under 20 counted moves) is what a level saves and shows.
+
+Decisions made while doing it:
+- The gauge now smooths the interval, not 1/interval. The old one read about 1.3 x the mean of an uneven child, so against a full mark built from true means the ring would sit at full. A steady child sees no change. The dragons and the space sky read the same gauge, so an uneven child lifts a little less there (retries still add help).
+- A speed of 0 is skipped by the day record, journey joins, teacher averages and charts, and shown as a dash in tables. The level opens at, and the overall result sends, the newest day that has a speed.
+- In the browser an uneven typist (0.15 s and 0.85 s turns) saw the ring at 75-95 % of full.

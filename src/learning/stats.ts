@@ -73,7 +73,9 @@ export function recordSession(profile: Profile, seconds: number, chars: number, 
   earnWardrobe(profile, Math.round(seconds));
   s.chars += chars;
   s.errors += errors;
-  if (cpm > 0) s.cpm = Math.round((s.cpm * prevChars + cpm * chars) / Math.max(1, prevChars + chars));
+  // A run too short for a speed leaves the day's speed alone, and a day without one takes the next whole.
+  const timed = s.cpm ? prevChars : 0;
+  if (cpm > 0) s.cpm = Math.round((s.cpm * timed + cpm * chars) / Math.max(1, timed + chars));
   if (rhythm !== null && chars > 0) {
     const had = s.rhythm == null ? 0 : s.rhythmChars ?? 0;
     s.rhythm = Math.round(((s.rhythm ?? 0) * had + rhythm * chars) / (had + chars));
@@ -108,6 +110,14 @@ export function agoOf(days: number): Ago {
   if (days < 365) return { key: 'agoMonths', n: Math.floor(days / 30) };
   return { key: 'agoLong' };
 }
+
+/** The speed of the newest day that has one; 0 before any. */
+export function lastSpeed(profile: Profile): number {
+  return [...profile.stats.sessions].reverse().find((s) => s.cpm > 0)?.cpm ?? 0;
+}
+
+/** A speed as a table or card shows it: a dash where the run was too short for one. */
+export const speedText = (cpm: number): number | '-' => cpm || '-';
 
 /**
  * Characters typed in the last `days` local calendar days, today included, with their accuracy

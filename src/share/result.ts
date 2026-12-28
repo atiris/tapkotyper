@@ -1,4 +1,4 @@
-import { localDate, masterySummary, weakKeys } from '../learning/stats';
+import { lastSpeed, localDate, masterySummary, weakKeys } from '../learning/stats';
 import type { Profile } from '../storage/schema';
 import { nickname } from '../storage/store';
 import { checksum, decode, encode, hash53 } from './codec';
@@ -75,7 +75,7 @@ export function makeOverallResult(p: Profile, title: string, lockRemoved = false
     date: localDate(),
     minutes: Math.round(p.progress.trainedSeconds / 6) / 10,
     accuracy: chars + errors ? Math.round((chars / (chars + errors)) * 100) : 100,
-    cpm: masterySummary(p).cpm || (sessions[sessions.length - 1]?.cpm ?? 0),
+    cpm: masterySummary(p).cpm || lastSpeed(p),
     levels: Object.keys(p.progress.levels).length,
     weak: weakKeys(p, Object.keys(p.stats.keys), RESULT_WEAK_KEYS).map((k) => [k.key, Math.round(k.accuracy * 100)]),
     ...(lockRemoved && { lockRemoved: true }),

@@ -17,7 +17,7 @@ import { type InputHandlers, KeyInput, type TypedChar } from '../input/input';
 import { setShortcuts, withKey } from '../input/shortcuts';
 import { ENTER, LAYOUTS, LayoutMismatchDetector, fingerFor, sameCharacters, stepsFor } from '../keyboard/layouts';
 import { SHIFT_L, SPACE, activeKeys, aimKeys, enterAfter, isLetterKey, masteryLevel, shiftKeyOf, useLayout } from '../learning/lessons';
-import { recentTyping, recordPress, recordSession, typingStep } from '../learning/stats';
+import { recentTyping, lastSpeed, recordPress, recordSession, typingStep } from '../learning/stats';
 import { FINGER_KEYS, KeyboardGuide, keyLabel } from '../ui/keyboard-guide';
 import { HANDS_ARRIVE_S, HANDS_GLIDE_S } from '../ui/hands';
 import { KeyboardSettings } from '../ui/keyboard-settings';
@@ -195,7 +195,7 @@ export class LevelRuntime {
     this.reduceMotion = reduceMotion();
     this.tweens.speed = this.reduceMotion ? 0.5 : 1;
     this.particles.enabled = !this.reduceMotion && !graphics.simple;
-    const lastCpm = p.stats.sessions[p.stats.sessions.length - 1]?.cpm ?? 0;
+    const lastCpm = lastSpeed(p);
     this.speed = new Speed(lastCpm, this.difficulty);
     this.gaugeFull = gaugeTop(recentTyping(p, GAUGE_DAYS).cpm, this.difficulty);
     this.lastCps = lastCpm ? lastCpm / 60 : 1;
@@ -1246,7 +1246,7 @@ export class LevelRuntime {
 
   private flushSession(): void {
     const p = app.profile!;
-    if (this.chars + this.errors > 0) recordSession(p, this.typedSeconds, this.chars, this.errors, this.speed.cpm, this.sessionRhythm);
+    if (this.chars + this.errors > 0) recordSession(p, this.typedSeconds, this.chars, this.errors, this.speed.average, this.sessionRhythm);
     this.state.elapsed = 0;
     this.typedSeconds = 0;
     this.ownKeyAt = 0;
@@ -1269,7 +1269,7 @@ export class LevelRuntime {
     const total = this.chars + this.errors;
     const accuracy = total ? this.chars / total : 1;
     const seconds = this.typedSeconds;
-    const cpm = this.speed.cpm;
+    const cpm = this.speed.average;
     const chars = this.chars, errors = this.errors;
     const resolved = this.typedTargets + this.core.missed;
     const typedShare = resolved ? this.typedTargets / resolved : 1;

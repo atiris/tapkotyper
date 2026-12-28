@@ -1,4 +1,5 @@
 import { t, tn } from '../../i18n/i18n';
+import { speedText } from '../../learning/stats';
 import { codeFrom } from '../../share/codec';
 import { parseResult } from '../../share/result';
 import { type StoredResult, type TeacherStore, recentByGroup } from '../../share/teacher';
@@ -17,7 +18,7 @@ export interface Part {
 /** How many of the newest results the first page lists. */
 const RECENT = 30;
 
-const resultLine = (r: StoredResult) => `${r.title} · ${r.accuracy} % · ${t('teacher.unit.cpm', { n: r.cpm })}${r.intact ? '' : ' !'}`;
+const resultLine = (r: StoredResult) => `${r.title} · ${r.accuracy} % · ${t('teacher.unit.cpm', { n: speedText(r.cpm) })}${r.intact ? '' : ' !'}`;
 
 /**
  * Výsledky: the ways in (the camera, a link) and the results added last, by group. A result link

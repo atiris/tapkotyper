@@ -42,13 +42,14 @@ export interface JourneyRun {
 
 export const newJourneyRun = (): JourneyRun => ({ stats: null, typed: 0, resolved: 0 });
 
-/** Two runs as one: keys and typing time added up, the accuracy of all keys, the speed weighted by typing time. */
+/** Two runs as one: keys and typing time added up, the accuracy of all keys, the speed weighted by typing time, of the runs that have one. */
 export function joinRuns(a: RunStats, b: RunStats): RunStats {
   const chars = a.chars + b.chars, errors = a.errors + b.errors, seconds = a.seconds + b.seconds;
+  const timed = (a.cpm ? a.seconds : 0) + (b.cpm ? b.seconds : 0);
   return {
     chars, errors, seconds,
     accuracy: chars + errors ? chars / (chars + errors) : 1,
-    cpm: seconds ? Math.round((a.cpm * a.seconds + b.cpm * b.seconds) / seconds) : Math.max(a.cpm, b.cpm),
+    cpm: timed ? Math.round((a.cpm * a.seconds + b.cpm * b.seconds) / timed) : Math.max(a.cpm, b.cpm),
   };
 }
 

@@ -1,5 +1,6 @@
 import { app, go, saveProfile } from '../app/app';
 import { locale, t } from '../i18n/i18n';
+import { speedText } from '../learning/stats';
 import { codeFrom } from '../share/codec';
 import { type FinishedTask, addTask, isFinished, parseTask, runAccuracy } from '../share/task';
 import type { Task, TaskSpec } from '../storage/schema';
@@ -30,7 +31,7 @@ const bestLine = (task: FinishedTask) => t('task.bestLine', {
   date: dateOf(task.best.doneAt),
   min: Math.max(1, Math.round(task.best.seconds / 60)),
   acc: runAccuracy(task.best),
-  cpm: task.best.cpm,
+  cpm: speedText(task.best.cpm),
 });
 
 /** The best run's result in a small window, and whether a repeat improved it. */
@@ -42,7 +43,7 @@ function resultDialog(task: FinishedTask): void {
       h('dt', {}, t('task.result.date')), h('dd', {}, dateOf(b.doneAt)),
       h('dt', {}, t('task.result.minutes')), h('dd', {}, t('parent.minutes', { n: Math.max(1, Math.round(b.seconds / 60)) })),
       h('dt', {}, t('task.result.accuracy')), h('dd', {}, `${runAccuracy(b)} %`),
-      h('dt', {}, t('task.result.speed')), h('dd', {}, String(b.cpm))),
+      h('dt', {}, t('task.result.speed')), h('dd', {}, String(speedText(b.cpm)))),
     task.finished > 1 ? h('p', { class: 'hint' }, t(b.try > 1 ? 'task.result.improved' : 'task.result.kept')) : null));
 }
 

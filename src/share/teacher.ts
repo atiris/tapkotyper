@@ -126,12 +126,13 @@ export interface ChildSummary {
 /** What one child's results say together; `rows` are that child's results, newest first. */
 export function childSummary(rows: TaskResult[]): ChildSummary {
   const avg = (pick: (r: TaskResult) => number) => (rows.length ? Math.round(rows.reduce((a, r) => a + pick(r), 0) / rows.length) : 0);
+  const speeds = rows.map((r) => r.cpm).filter((c) => c > 0);
   const lowest = new Map<string, number>();
   for (const r of rows) for (const [k, a] of r.weak) lowest.set(k, Math.min(a, lowest.get(k) ?? Infinity));
   const said = rows.find((r) => r.levels !== undefined);
   return {
     accuracy: avg((r) => r.accuracy),
-    cpm: avg((r) => r.cpm),
+    cpm: speeds.length ? Math.round(speeds.reduce((a, b) => a + b, 0) / speeds.length) : 0,
     minutes: Math.round(rows.reduce((a, r) => a + r.minutes, 0) * 10) / 10,
     ...(said && { levels: said.levels }),
     weak: [...lowest].sort((a, b) => a[1] - b[1]).slice(0, 4),
@@ -167,7 +168,7 @@ export function writer(rows: StoredResult[]): Writer {
     rows: all,
     last: last.date,
     accuracyChange: last.accuracy - first.accuracy,
-    cpmChange: last.cpm - first.cpm,
+    cpmChange: last.cpm && first.cpm ? last.cpm - first.cpm : 0,
     mastered: mastered(sum),
     intact: all.every((r) => r.intact),
     lockRemoved: all.some((r) => r.lockRemoved),
@@ -511,7 +512,7 @@ export class TeacherStore {
       const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
       return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const body = this.sorted(rows, sort).map((r) => [r.group ?? '', r.title, r.name, r.date, r.minutes, r.accuracy, r.cpm, r.levels ?? '', names.status(mastered(r)), r.weak.map(([k, a]) => `${names.key(k)} ${a} %`).join(', '), r.intact ? '' : '!']);
+    const body = this.sorted(rows, sort).map((r) => [r.group ?? '', r.title, r.name, r.date, r.minutes, r.accuracy, r.cpm || '', r.levels ?? '', names.status(mastered(r)), r.weak.map(([k, a]) => `${names.key(k)} ${a} %`).join(', '), r.intact ? '' : '!']);
     return [head, ...body].map((row) => row.map(cell).join(',')).join('\n');
   }
 }

@@ -3,6 +3,8 @@ const MIN_INTERVAL = 0.12;
 const MAX_INTERVAL = 3;
 /** Weight of the newest interval in the smoothed speed. */
 const WEIGHT = 0.15;
+/** Counted presses below which a level has no speed to save. */
+const MIN_COUNTED = 20;
 /** Seconds without a counted press after which the speed sinks, how fast, and down to where. */
 const IDLE_AFTER = 2.5;
 const IDLE_DROP = 0.25;
@@ -34,13 +36,14 @@ export interface Press {
 }
 
 /**
- * The child's speed in correct characters per second, smoothed. Only real moves count: a
+ * The child's speed in correct characters per second: a gauge of the last few keys (`ema`) and
+ * the mean of the whole level (`average`), both letters by the time of typing them. Only real moves count: a
  * correct press of the same key as the correct press before it adds nothing, so "ffff"
  * cannot fake speed, and the gauge sinks soon after the typing slows down or stops.
  * Times are `performance.now()` milliseconds.
  */
 export class Speed {
-  /** Smoothed speed, characters per second. */
+  /** The gauge: one over the smoothed interval, characters per second. */
   ema: number;
   /** The previous correct key, and when it (or a repeat of it) was pressed. */
   private lastKey: string | null = null;
@@ -51,6 +54,9 @@ export class Speed {
   private readyAt = 0;
   /** The last press that counted. */
   private countedAt = 0;
+  /** The counted presses of the level and the seconds their intervals add up to. */
+  private moves = 0;
+  private seconds = 0;
 
   /** `lastCpm` is the last session's speed; a level opens at most at 80 % of the gauge. */
   constructor(lastCpm: number, difficulty: number) {
@@ -79,7 +85,10 @@ export class Speed {
     this.correctAt = at;
     if (repeat || !from) return { rt, repeat, counted: false };
     const interval = Math.min(MAX_INTERVAL, Math.max(MIN_INTERVAL, (at - from) / 1000));
-    this.ema = this.ema * (1 - WEIGHT) + (1 / interval) * WEIGHT;
+    // Smoothing 1/interval would read far above the mean of an uneven child.
+    this.ema = 1 / ((1 - WEIGHT) / this.ema + WEIGHT * interval);
+    this.moves++;
+    this.seconds += interval;
     this.countedAt = at;
     return { rt, repeat, counted: true };
   }
@@ -94,7 +103,13 @@ export class Speed {
     return this.ema / speedTarget(difficulty);
   }
 
+  /** The gauge in characters per minute. */
   get cpm(): number {
     return Math.round(this.ema * 60);
+  }
+
+  /** The level's characters per minute, the number that is saved and shown after it; 0 with too few presses to tell. */
+  get average(): number {
+    return this.moves < MIN_COUNTED ? 0 : Math.round((60 * this.moves) / this.seconds);
   }
 }

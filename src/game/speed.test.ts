@@ -31,7 +31,7 @@ describe('speed', () => {
     type(r, 'ffff', 300);
     const before = r.ema;
     r.press('j', 1200 + 500);
-    expect(r.ema).toBeCloseTo(before * 0.85 + 2 * 0.15);
+    expect(r.ema).toBeCloseTo(1 / (0.85 / before + 0.15 * 0.5));
   });
 
   it('a wrong press neither counts nor breaks the measure from the last correct press', () => {
@@ -83,5 +83,44 @@ describe('the gauge', () => {
   it('is full a fifth above the usual pace, or at the difficulty speed before any typing', () => {
     expect(gaugeTop(200, 3)).toBeCloseTo((200 / 60) * 1.2);
     expect(gaugeTop(0, 3)).toBe(speedTarget(3));
+  });
+});
+
+describe('the saved speed', () => {
+  const KEYS = 'asdfjkl;'.repeat(8);
+
+  it('is the steady pace, whatever the last keys and the end scene do', () => {
+    const r = new Speed(600, 3);
+    r.ready(0);
+    let at = type(r, KEYS, 60_000 / 83);
+    at = type(r, 'asdfjkl;', 200, at);
+    const fast = r.average;
+    r.idle(10, at + 10_000);
+    expect(r.average).toBe(fast);
+    const steady = new Speed(600, 3);
+    steady.ready(0);
+    type(steady, KEYS, 60_000 / 83);
+    expect(Math.abs(steady.average - 83)).toBeLessThanOrEqual(2);
+  });
+
+  it('is the true mean of bursts, and the gauge does not read above it by much', () => {
+    const r = new Speed(60, 3);
+    r.ready(0);
+    let at = 0;
+    for (const [i, k] of [...KEYS].entries()) r.press(k, (at += i % 2 ? 250 : 950));
+    expect(Math.abs(r.average - 100)).toBeLessThanOrEqual(2);
+    expect(r.cpm).toBeGreaterThan(90);
+    expect(r.cpm).toBeLessThan(115);
+  });
+
+  it('counts only what the gauge counts, and says nothing under 20 moves', () => {
+    const r = new Speed(60, 3);
+    r.ready(0);
+    const at = type(r, KEYS.slice(0, 20), 500);
+    r.press(null, at + 100);
+    r.press(KEYS[19], at + 200);
+    expect(r.average).toBe(0);
+    r.press('g', at + 700);
+    expect(r.average).toBe(120);
   });
 });

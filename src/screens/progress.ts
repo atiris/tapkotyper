@@ -18,13 +18,14 @@ function trendCharts(p: Profile): HTMLElement {
   const sessions = p.stats.sessions.slice(-14);
   const labels = sessions.map((s) => s.date.slice(5));
   const even = sessions.filter((s) => s.rhythm != null);
+  const timed = sessions.filter((s) => s.cpm > 0);
   return h('div', { class: 'chart-grid' },
     h('section', {}, h('h3', {}, t('parent.accuracyTrend')),
       lineChart(sessions.map((s) => Math.round((s.chars / Math.max(1, s.chars + s.errors)) * 100)), labels, '%', '#3f8fd6')),
     even.length ? h('section', {}, h('h3', {}, t('parent.rhythmTrend')),
       lineChart(even.map((s) => s.rhythm!), even.map((s) => s.date.slice(5)), '/100', '#2f8a4c')) : null,
     h('section', {}, h('h3', {}, t('parent.speedTrend')),
-      lineChart(sessions.map((s) => s.cpm), labels, t('parent.cpm'), '#e08a3c')),
+      lineChart(timed.map((s) => s.cpm), timed.map((s) => s.date.slice(5)), t('parent.cpm'), '#e08a3c')),
     h('section', {}, h('h3', {}, t('parent.timePerDay')),
       barChart(sessions.map((s) => Math.round(s.seconds / 60)), labels, 'min')));
 }

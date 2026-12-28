@@ -25,7 +25,8 @@
     "song": "Hudba: {name}",
     "darkMode": "Tmavý režim",
     "lightMode": "Svetlý režim",
-    "close": "Zavrieť (Esc)"
+    "close": "Zavrieť (Esc)",
+    "unsaved": "Tento prehliadač neukladá postup. Po zatvorení stránky sa stratí."
   },
   "start": {
     "logoTip": "Ahoj, táto stránka sa volá Ťapko.",

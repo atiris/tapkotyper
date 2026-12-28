@@ -1809,7 +1809,8 @@ legend { font-weight: 700; padding: 0 0.4rem; color: var(--brand-ink); }
 }
 /* A short note of what a function key changed, at the bottom middle. */
 .toast {
-  position: fixed; z-index: 210; left: 50%; bottom: 1.5rem; transform: translate(-50%, 8px); padding: 0.55rem 1rem; border-radius: 999px;
+  position: fixed; z-index: 210; left: 50%; bottom: 1.5rem; transform: translate(-50%, 8px); padding: 0.55rem 1rem; border-radius: 1.4rem;
+  width: max-content; max-width: min(34rem, 92vw); text-align: center;
   background: var(--tip-bg); color: var(--tip-ink); font-weight: 600; pointer-events: none; opacity: 0; visibility: hidden;
   transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s linear 160ms;
 }

@@ -10,8 +10,19 @@ Decisions
 - `navigator.storage.persist()` is asked once, when a player is created or imported (not for the guest), result ignored, no text about it.
 
 ### Step 1 - Safe storage, one message, persistence
-- [ ] `src/storage/store.ts`, `src/app/app.ts` (`saveProfile`), one shared persist helper used by the teacher and the translator too
-- [ ] Unit tests with a throwing and a full fake storage; e2e with an init script that makes the `localStorage` getter throw: a guest plays a level
+- [x] `src/storage/store.ts`, `src/app/app.ts` (`saveProfile`), one shared persist helper used by the teacher and the translator too
+- [x] Unit tests with a throwing and a full fake storage; e2e with an init script that makes the `localStorage` getter throw: a guest plays a level
 
 ## Finish
 `npm run test:affected`.
+
+## Done - 2026-12-28
+Shipped: the game starts and plays without storage, one note per visit (toast, never over a level, hidden when one opens) and the same line in Settings > Data while true, `persist()` asked on create and import through the shared `askPersist` (teacher and own languages use it too).
+
+Decisions:
+- The safe getter lives in `store.ts` only. The other direct uses (keyboard gate, graphics, install, translator, teacher, `index.html`, the first-fetch script) already sit in `try`, so they were left.
+- The text is `common.unsaved`: the `common` section is in the start texts, so a first visit shows it at once.
+- A later save that succeeds (space freed) removes the settings line.
+- `test:affected`: the whole e2e suite ran, 117 passed. The one failure was the new spec clicking a pulsing map node, fixed with reduced motion and rerun green.
+
+Left out: nothing.

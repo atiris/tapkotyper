@@ -3,6 +3,7 @@ import { localDate } from '../learning/stats';
 import { hash53 } from './codec';
 import type { TaskResult } from './result';
 import { TASK_GROUP_MAX } from './task';
+import { askPersist } from '../storage/idb';
 import { clear, getAll, openTeacherDb, replace, write } from './teacher-db';
 
 /** Where the teacher's results lived before IndexedDB; removed on sight. */
@@ -216,7 +217,6 @@ export class TeacherStore {
   kept = true;
   private db: IDBDatabase | null = null;
   private writes: Promise<void> = Promise.resolve();
-  private persistAsked = false;
   /** The sets of the running camera scan, by group: one scan is one set, however long. */
   private scan: Map<string, ResultSet> | null = null;
 
@@ -250,11 +250,7 @@ export class TeacherStore {
   private queue(job: (db: IDBDatabase) => Promise<unknown>): void {
     const db = this.db;
     if (!db) return;
-    if (!this.persistAsked) {
-      this.persistAsked = true;
-      // So the browser does not clear the results on its own when space runs low.
-      void navigator.storage?.persist?.().catch(() => undefined);
-    }
+    askPersist();
     this.writes = this.writes.then(() => job(db)).then(() => undefined, () => { /* full or blocked: kept for this visit */ });
   }
 

@@ -6,7 +6,7 @@ import { fadeNotesToday } from '../game/rhythm-notes';
 import { magpieVisit } from '../game/magpie';
 import { expireSecrets } from '../game/rewards';
 import { resetFontFamily } from '../gfx/draw';
-import { LANGS, askedLanguage, baseLanguage, defaultLayout, hasTexts, setLanguage, tList } from '../i18n/i18n';
+import { LANGS, askedLanguage, baseLanguage, defaultLayout, hasTexts, setLanguage, t, tList } from '../i18n/i18n';
 import { toggleTheme, useTheme } from './theme';
 import { LAYOUTS, type Layout } from '../keyboard/layouts';
 import { localDate } from '../learning/stats';
@@ -15,6 +15,7 @@ import { Store } from '../storage/store';
 import { GUEST_ID, type LangRef, type Profile, SUPER_ID, type SoundLevel, type TaskSpec } from '../storage/schema';
 import { loadWordsOf } from '../words/words';
 import { closeModals } from '../ui/dom';
+import { hideToast, toast } from '../ui/toast';
 import { hideTip } from '../ui/tooltip';
 import { fast } from './fast';
 import { keyboardGated, waitForKeyboard } from './keyboard-gate';
@@ -66,6 +67,18 @@ export const app = {
   /** `.tapko` files the system opened TapkoTyper with, for the mentor page to load. */
   openedFiles: [] as File[],
 };
+
+/** How long the note that progress is not kept stays: two sentences to read. */
+const UNKEPT_MS = 8000;
+let toldUnkept = false;
+
+/** Says once a visit that progress is not kept; never during a level, the next screen says it. */
+function tellUnkept(): void {
+  if (toldUnkept || app.store.kept || !shown || shown.name === 'level') return;
+  toldUnkept = true;
+  toast(t('common.unsaved'), UNKEPT_MS);
+}
+app.store.onUnkept = tellUnkept;
 
 /** The play time before a stretch break is used up. */
 export function isBreakDue(): boolean {
@@ -184,6 +197,8 @@ export function go(name: ScreenName, params: any = {}, push = true): void {
   root.dataset.screen = name;
   document.body.scrollTo(0, 0);
   cleanup = screens.get(name)!(root, params);
+  if (name === 'level') hideToast();
+  else tellUnkept();
 }
 
 export function saveProfile(): void {

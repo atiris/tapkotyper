@@ -25,7 +25,8 @@
     "song": "Music: {name}",
     "darkMode": "Dark mode",
     "lightMode": "Light mode",
-    "close": "Close (Esc)"
+    "close": "Close (Esc)",
+    "unsaved": "This browser does not keep your progress. It will be lost when you close the page."
   },
   "start": {
     "logoTip": "Hi, this site is called Tapko.",

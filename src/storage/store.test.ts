@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LANGS, defaultLayout } from '../i18n/i18n';
 import { STORE_KEY, Store, applyImport, readStore, nameSeed, newProfile, nickname, parseImport, planImport } from './store';
 
@@ -203,5 +203,29 @@ describe('stored data', () => {
       expect(p.layout).toBe(defaultLayout(p.language));
     }
     expect(stored('sk').layout).toBe('sk-qwertz');
+  });
+});
+
+describe('without a working storage', () => {
+  it('keeps the players in memory where reading the browser storage throws', () => {
+    vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('denied', 'SecurityError'); });
+    const s = new Store(undefined, undefined);
+    s.add(newProfile('Ema', 'sk'));
+    expect(s.profiles).toHaveLength(1);
+    expect(s.kept).toBe(false);
+    vi.restoreAllMocks();
+  });
+
+  it('says so after a save that does not fit, until one does', () => {
+    const local = mem();
+    const s = new Store(local, mem());
+    let told = 0;
+    s.onUnkept = () => told++;
+    const full = vi.spyOn(local, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError'); });
+    expect(s.save()).toBe(false);
+    expect([s.kept, told]).toEqual([false, 1]);
+    full.mockRestore();
+    expect(s.save()).toBe(true);
+    expect(s.kept).toBe(true);
   });
 });

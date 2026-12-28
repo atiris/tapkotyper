@@ -540,6 +540,7 @@
     "common.darkMode": "Tooltip of the button that switches to the dark look.",
     "common.lightMode": "Tooltip of the button that switches to the light look.",
     "common.close": "Label of the cross that closes a window; Esc is a keyboard key.",
+    "common.unsaved": "Note shown once when the browser cannot save the players, and kept in Settings, Data tab: progress is lost after closing the page.",
     "start.whoPlays": "Heading above the list of players on the start screen.",
     "start.logoTip": "Tooltip over the fox head (the logo) on the start page. Its first word, typed on the start page, brings a character to say hello, so start it with a short greeting.",
     "start.visit.hello": "Greeting of the character who came to the start screen after a typed greeting (bold, first words in the bubble).",

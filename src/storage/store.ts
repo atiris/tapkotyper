@@ -27,6 +27,7 @@ import {
   emptyKeyStat,
 } from './schema';
 import { mergeStore, refill, same } from './merge';
+import { askPersist } from './idb';
 import { type Check, bool, entry, list, nullable, num, oneOf, record, shape, text } from './check';
 
 export const STORE_KEY = 'tapkotyper:v1';
@@ -272,12 +273,18 @@ export function newProfile(name: string, language: LangRef, layout?: LayoutId, k
   };
 }
 
+/** The browser's storage; undefined where site data is blocked (reading the global then throws). */
+function browserStorage(name: 'localStorage' | 'sessionStorage'): Storage | undefined {
+  try { return globalThis[name] ?? undefined; } catch { return undefined; }
+}
+
 function safeGet(storage: Storage | undefined, key: string): string | null {
   try { return storage?.getItem(key) ?? null; } catch { return null; }
 }
 
 function safeSet(storage: Storage | undefined, key: string, value: string): boolean {
-  try { storage?.setItem(key, value); return true; } catch { return false; }
+  if (!storage) return false;
+  try { storage.setItem(key, value); return true; } catch { return false; }
 }
 
 export class Store {
@@ -287,8 +294,13 @@ export class Store {
   private seen: string | null;
   /** Players another tab removed (id -> as they were then): one changed here afterwards comes back. */
   private gone = new Map<string, string>();
+  /** False while the players live in memory only: no storage, or the last save failed. */
+  kept: boolean;
+  /** Called after a save that failed. */
+  onUnkept?: () => void;
 
-  constructor(private local: Storage | undefined = globalThis.localStorage, private session: Storage | undefined = globalThis.sessionStorage) {
+  constructor(private local = browserStorage('localStorage'), private session = browserStorage('sessionStorage')) {
+    this.kept = !!local;
     this.seen = safeGet(local, STORE_KEY);
     this.data = this.parse(this.seen) ?? emptyStore();
     try {
@@ -325,9 +337,10 @@ export class Store {
     if (this.guest) safeSet(this.session, GUEST_KEY, JSON.stringify(this.guest));
     this.takeOver();
     const text = JSON.stringify(this.data);
-    if (!safeSet(this.local, STORE_KEY, text)) return false;
-    this.seen = text;
-    return true;
+    this.kept = safeSet(this.local, STORE_KEY, text);
+    if (this.kept) this.seen = text;
+    else this.onUnkept?.();
+    return this.kept;
   }
 
   get profiles(): Profile[] {
@@ -342,6 +355,7 @@ export class Store {
   add(p: Profile): Profile {
     this.data.profiles.push(p);
     this.save();
+    askPersist();
     return p;
   }
 
@@ -423,5 +437,6 @@ export function applyImport(store: Store, plan: ImportPlan, replace: boolean): v
     else store.data.profiles.push(p);
   }
   store.save();
+  askPersist();
 }
 

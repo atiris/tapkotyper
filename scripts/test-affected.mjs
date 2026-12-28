@@ -36,6 +36,7 @@ const RULES = [
   [/^src\/app\/super|^src\/ui\/service/, ['service', 'eggs']],
   [/^src\/app\/theme|^src\/ui\/sky/, ['theme']],
   [/^src\/app\/other-tabs/, ['two-tabs']],
+  [/^src\/storage\/store|^src\/ui\/toast/, ['storage']],
   [/^src\/ui\/(tooltip|hotkeys|menu|chrome|toast|aro|tapko-visit|whistle)|^src\/input\//, ['tooltip', 'keyboard-only', 'eggs']],
   [/^src\/screens\/help/, ['help']],
   [/^src\/input\/caps|^src\/game\/(cards|runtime\.ts)/, ['caps']],

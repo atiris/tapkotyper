@@ -520,6 +520,7 @@ function dataTab(p: Profile | null): HTMLElement {
   return h('div', { class: 'settings-grid data-tab' },
     h('fieldset', {}, h('legend', {}, t('parent.group.profiles')),
       h('p', {}, t('parent.dataText')),
+      app.store.kept ? null : h('p', { class: 'error' }, t('common.unsaved')),
       h('div', { class: 'row' },
         own ? button(t('parent.exportOne'), () => exportOne(own), 'btn', 'download') : null,
         own ? button(t('move.button'), () => void moveDialog(own), 'btn', 'next') : null,

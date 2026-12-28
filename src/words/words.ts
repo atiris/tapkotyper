@@ -1,4 +1,5 @@
 import { Rng } from '../engine/rng';
+import { twice } from '../engine/twice';
 import { detectLanguage, isLang } from '../i18n/i18n';
 import { isOwnRef, ownId, ownLang } from '../i18n/own-langs';
 import { LAYOUTS, type Layout, canType } from '../keyboard/layouts';
@@ -12,13 +13,16 @@ const BLOCK = ['sex', 'fuck', 'shit', 'piss', 'kurv', 'pič', 'kokot', 'jeb', 'h
 
 const cache = new Map<string, Promise<string[]>>();
 
-/** Loads the word list of a language (`public/words/<lang>.json`). */
+/** Loads the word list of a language (`public/words/<lang>.json`), once; a failed load is not kept. */
 export function loadWords(lang: string): Promise<string[]> {
   if (!cache.has(lang)) {
-    const p = fetch(`${import.meta.env.BASE_URL}words/${lang}.json`)
-      .then((r) => (r.ok ? r.json() : { words: [] }))
-      .then((d: { words?: string[] }) => (d.words ?? []).map((w) => w.normalize('NFC')))
-      .catch(() => [] as string[]);
+    const p = twice(() => fetch(`${import.meta.env.BASE_URL}words/${lang}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`words ${lang}: ${r.status}`);
+        return r.json() as Promise<{ words?: string[] }>;
+      })
+      .then((d) => (d.words ?? []).map((w) => w.normalize('NFC'))));
+    p.catch(() => cache.delete(lang));
     cache.set(lang, p);
   }
   return cache.get(lang)!;

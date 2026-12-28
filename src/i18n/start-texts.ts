@@ -5,6 +5,8 @@
  * late; e2e/start-texts.spec.ts keeps the list whole.
  */
 export const START_TEXTS = [
+  // The panel of a file that did not load.
+  'load', 'end.toMap',
   'start', 'common', 'service', 'install', 'kbSettings', 'layouts', 'layoutsShort', 'fingering', 'fingeringShort', 'handsMode', 'about',
   'map.settings', 'teacher.title', 'help.title',
 ];

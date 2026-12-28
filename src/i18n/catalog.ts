@@ -61,7 +61,7 @@ const g = (id: string, ...keys: string[]): GroupDef => ({ id, keys });
 
 const SECTIONS: { id: string; groups: GroupDef[] }[] = [
   { id: 'start', groups: [
-    g('common', 'common.*'),
+    g('common', 'common.*', 'load.*'),
     g('start-page', 'start.*'),
     g('new-profile', 'newProfile.*', 'kinds.*'),
     g('import', 'import.*', 'move.*', 'install.*'),

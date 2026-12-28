@@ -1,4 +1,6 @@
-import { app, go, isBreakDue, saveProfile } from '../app/app';
+import { app, go, isBreakDue, loadPlayerWords, saveProfile } from '../app/app';
+import { twice } from '../engine/twice';
+import { loadFailed } from '../ui/load-failed';
 import { starRow } from '../ui/chrome';
 import { tapkoElement } from '../gfx/tapko';
 import { t, tn } from '../i18n/i18n';
@@ -98,8 +100,8 @@ export function levelScreen(root: HTMLElement, params: LevelParams): () => void 
   let left = false;
   // A task goes back to the Tasks page it is played from.
   const exit = () => go(task ? 'tasks' : 'map');
-  // The level's mode comes with its own code; leaving before it is there opens nothing.
-  const play = (level: LevelDef) => void loadMode(level).then((makeMode) => {
+  // The level's mode comes with its own code, its words with their list; leaving before they are there opens nothing.
+  const play = (level: LevelDef) => void Promise.all([twice(() => loadMode(level)), loadPlayerWords(p)]).then(([makeMode]) => {
     if (left) return;
     rt?.dispose();
     rt?.el.remove();
@@ -147,7 +149,7 @@ export function levelScreen(root: HTMLElement, params: LevelParams): () => void 
       end.dataset.tip = t('practice.backTip');
       root.querySelector('.hud')!.prepend(end);
     }
-  });
+  }, () => { if (!left) loadFailed(); });
   play(stayDef);
   return () => {
     left = true;

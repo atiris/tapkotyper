@@ -1,4 +1,8 @@
 {
+  "load": {
+    "failed": "Nepodarilo sa načítať hru. Skontroluj internet a skús to znova.",
+    "retry": "Skúsiť znova"
+  },
   "common": {
     "ok": "OK",
     "back": "Späť",

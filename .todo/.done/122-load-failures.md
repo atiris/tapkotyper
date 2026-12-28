@@ -9,8 +9,15 @@ Decisions
 - A level whose word list failed shows the panel instead of starting. When the service worker changed under the tab, "Skúsiť znova" brings the new version: no other handling.
 
 ### Step 1 - Retry and the panel
-- [ ] One helper for "twice, then throw"; the panel as one small UI module; texts in all languages
-- [ ] e2e: route aborts for a mode chunk, a language file and a word list; each shows the panel; after the route is allowed again the button brings the game
+- [x] One helper for "twice, then throw"; the panel as one small UI module; texts in all languages
+- [x] e2e: route aborts for a mode chunk, a language file and a word list; each shows the panel; after the route is allowed again the button brings the game
 
 ## Finish
 `npm run test:affected`; the panel once in the browser, light and dark.
+
+## Progress
+- 2026-12-28 Step 1 and Finish done: test:affected (all, 117 e2e specs) green, panel checked in the browser, light and dark.
+- Decisions: `twice` throws `LoadFailed` (src/engine/twice.ts). Screens and levels show the panel themselves, every other LoadFailed reaches it through an `unhandledrejection` handler in main.ts. A word list that fails does not block picking a player: the level asks again and shows the panel. A lazy screen chunk that fails shows the panel too (it reloaded in a loop before). Outside a level the X leads to the start; on the map and at start it only closes.
+
+## Done - 2026-12-28
+Shipped: the three loads try twice, then a calm panel with Try again and World map. Nothing left out.

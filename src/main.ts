@@ -1,6 +1,8 @@
 import './styles.css';
 import { type Screen, app, go, openRoute, parseRoute, registerScreen, screenVisit, useLanguage } from './app/app';
 import { installTheme } from './app/theme';
+import { LoadFailed, twice } from './engine/twice';
+import { loadFailed } from './ui/load-failed';
 import { installTestTyping } from './app/test-typing';
 import { watchOtherTabs } from './app/other-tabs';
 import { loadManifest, preloadPlay } from './gfx/assets';
@@ -16,19 +18,19 @@ import { startScreen } from './screens/start';
 /**
  * A screen whose code loads on first use, so the start page draws without the rest of the app;
  * until it and every text are there the page shows the loading look. `before` runs while the code loads and
- * says whether to go on (the parent question). A chunk that will not load (an update replaced
- * it) comes anew with the page.
+ * says whether to go on (the parent question). A chunk or a text file that will not load (an
+ * update replaced it, a bad line) shows the panel that tries again.
  */
 const lazy = (load: () => Promise<Screen>, before?: (params: any) => Promise<boolean>): Screen => (root, params) => {
   const visit = screenVisit();
   root.append(Object.assign(document.createElement('div'), { className: 'boot', textContent: 'TapkoTyper' }));
-  const page = Promise.all([load(), allTexts()]).then(([screen]) => screen, () => null);
+  const page = Promise.all([twice(load), allTexts()]).then(([screen]) => screen, () => null);
   let stop: ReturnType<Screen>;
   void (async () => {
     if (before && !(await before(params))) return;
     const screen = await page;
     if (visit !== screenVisit()) return;
-    if (!screen) return location.reload();
+    if (!screen) return loadFailed();
     root.replaceChildren();
     stop = screen(root, params);
   })();
@@ -53,7 +55,7 @@ const askParent = (name: 'parent' | 'translate') => async (params: any): Promise
   if (params.granted) return true;
   const visit = screenVisit();
   app.asking = name;
-  const [{ parentAccess }] = await Promise.all([import('./screens/parent-gate'), allTexts()]);
+  const [{ parentAccess }] = await Promise.all([twice(() => import('./screens/parent-gate')), allTexts()]);
   const yes = await parentAccess();
   if (visit !== screenVisit()) return false;
   app.asking = null;
@@ -85,14 +87,25 @@ registerScreen('help', lazy(() => import('./screens/help').then((m) => m.helpScr
 /** Milliseconds after the start before the level pictures begin to load. */
 const PRELOAD_AFTER_MS = 1500;
 
+// Every other load that failed: the rest of the texts, another player's language.
+window.addEventListener('unhandledrejection', (e) => {
+  if (!(e.reason instanceof LoadFailed)) return;
+  e.preventDefault();
+  loadFailed();
+});
+
 async function boot(): Promise<void> {
   installTheme(app.store);
   const lang = app.store.data.language ?? detectLanguage();
   // A first visit's start page (no player, nothing offline yet) draws from the start texts; a text it lacks draws again later.
   const firstStart = location.hash.length <= 2 && firstVisit() && !app.store.profiles.length;
   onLateTexts(() => void openRoute(location.hash));
-  await Promise.all([loadManifest(), useLanguage(lang, firstStart)]);
-  document.body.classList.remove('booting');
+  try {
+    await Promise.all([loadManifest(), useLanguage(lang, firstStart)]);
+  } finally {
+    // Without texts too: the panel that says so must be seen.
+    document.body.classList.remove('booting');
+  }
   installTooltips();
   installTestTyping();
   appShortcuts();

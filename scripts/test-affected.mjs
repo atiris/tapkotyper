@@ -39,6 +39,7 @@ const RULES = [
   [/^src\/ui\/(tooltip|hotkeys|menu|chrome|toast|aro|tapko-visit|whistle)|^src\/input\//, ['tooltip', 'keyboard-only', 'eggs']],
   [/^src\/screens\/help/, ['help']],
   [/^src\/input\/caps|^src\/game\/(cards|runtime\.ts)/, ['caps']],
+  [/^src\/(ui\/load-failed|engine\/twice|main\.ts)|^src\/(words\/words|i18n\/i18n|screens\/level)\./, ['load-failed']],
   [/^src\/screens\/translate|^src\/i18n\//, ['translate', 'start-texts']],
   [/^public\/i18n\//, ['start-texts', 'translate', 'layout', 'mobile']],
   [/^src\/app\/(keyboard-gate|about-page)/, ['mobile']],

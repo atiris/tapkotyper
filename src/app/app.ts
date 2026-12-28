@@ -206,7 +206,8 @@ export async function selectProfile(p: Profile): Promise<void> {
     app.store.data.lastProfileId = p.id;
     app.store.save();
   }
-  await Promise.all([useLanguage(p.language), loadPlayerWords(p)]);
+  // A word list that did not load is asked for again by the level, which says so.
+  await Promise.all([useLanguage(p.language), loadPlayerWords(p).catch(() => undefined)]);
   applyProfileLook(p);
   useTheme(p.settings.theme);
   audio.setLevel(p.settings.sound);

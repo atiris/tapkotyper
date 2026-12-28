@@ -1,4 +1,5 @@
 import type { Lang, LangRef, LayoutId } from '../storage/schema';
+import { twice } from '../engine/twice';
 import { type Dict, isLines } from './catalog';
 import { type OwnLang, isOwnRef, ownId, ownLang } from './own-langs';
 
@@ -52,13 +53,13 @@ export function detectLanguage(navLangs: readonly string[] = globalThis.navigato
 const fetched = new Map<Lang, Promise<Dict>>();
 const fetchedStart = new Map<Lang, Promise<Dict>>();
 
-/** A dictionary file in `i18n/`, loaded once. */
+/** A dictionary file in `i18n/`, loaded once; a failed load is not kept. */
 function load(files: Map<Lang, Promise<Dict>>, lang: Lang, file: string): Promise<Dict> {
   if (!files.has(lang)) {
-    const p = fetch(`${import.meta.env.BASE_URL}i18n/${file}`).then((res) => {
+    const p = twice(() => fetch(`${import.meta.env.BASE_URL}i18n/${file}`).then((res) => {
       if (!res.ok) throw new Error(`i18n ${file}: ${res.status}`);
       return res.json() as Promise<Dict>;
-    });
+    }));
     p.catch(() => files.delete(lang));
     files.set(lang, p);
   }
@@ -76,7 +77,7 @@ export const hasTexts = (): boolean => chain.length > 0;
 let whole: Promise<void> = Promise.resolve();
 /** Starts loading the rest of the texts: only when asked, so it never holds up the start page's own files. */
 let rest: (() => void) | null = null;
-/** Settles once the language in use has every text; a screen past the start page waits for it. */
+/** Settles once the language in use has every text, rejects when they do not load; a screen past the start page waits for it. */
 export function allTexts(): Promise<void> {
   rest?.();
   return whole;
@@ -136,7 +137,9 @@ export async function setLanguage(ref: LangRef, startPart = false): Promise<void
       chain = [all];
       partial = false;
       if (late.size) onLate();
-    }, () => undefined);
+    });
+    // Whoever asks for the texts hears of a failure; a text asked for by a lookup alone has no one else.
+    whole.catch(() => undefined);
     rest = () => { rest = null; go(); };
   }
   current = own ? ref : lang;

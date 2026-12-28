@@ -1,4 +1,8 @@
 {
+  "load": {
+    "failed": "Hru se nepodařilo načíst. Zkontroluj internet a zkus to znovu.",
+    "retry": "Zkusit znovu"
+  },
   "common": {
     "ok": "OK",
     "back": "Zpět",

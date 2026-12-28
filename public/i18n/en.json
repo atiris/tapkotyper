@@ -1,4 +1,8 @@
 {
+  "load": {
+    "failed": "The game did not load. Check the internet and try again.",
+    "retry": "Try again"
+  },
   "common": {
     "ok": "OK",
     "back": "Back",

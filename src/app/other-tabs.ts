@@ -23,7 +23,7 @@ async function takeOver(): Promise<void> {
   // The player on the map may have another language or look by now. Not `selectProfile`: it saves, and two tabs would write in turns.
   const p = shownScreen() === 'map' ? app.profile : null;
   if (p) {
-    await Promise.all([useLanguage(p.language), loadPlayerWords(p)]);
+    await Promise.all([useLanguage(p.language), loadPlayerWords(p).catch(() => undefined)]);
     applyProfileLook(p);
     audio.setLevel(p.settings.sound);
   }

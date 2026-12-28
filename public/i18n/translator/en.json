@@ -516,6 +516,8 @@
     }
   },
   "situations": {
+    "load.failed": "Panel shown when a file of the game did not load, for example over a bad internet connection. Said to whoever plays.",
+    "load.retry": "Main button of the panel of a file that did not load: it loads the page again.",
     "common.ok": "Button that confirms small cards and notices.",
     "common.back": "Button to go back from a screen or to cancel in a dialog.",
     "common.continue": "Continue button: on the last page of a story and after a break.",

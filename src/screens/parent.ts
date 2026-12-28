@@ -1,3 +1,4 @@
+import { loadFailed } from '../ui/load-failed';
 import { app, applyProfileLook, go, loadPlayerWords, profileLayout, saveProfile, selectProfile, useLanguage } from '../app/app';
 import { langOptions, locale, t } from '../i18n/i18n';
 import { ownLangs, ownRef } from '../i18n/own-langs';
@@ -141,7 +142,7 @@ function settingsTab(p: Profile): HTMLElement {
       field(t('parent.companionKind'), kinds, undefined, 'div'),
       field(t('parent.childName'), name, t('parent.childNameHint')),
       field(t('parent.language'), langSelect(p.language, async (v) => { p.language = v; save(); await useLanguage(v); go('parent', { granted: true }); })),
-      field(t('parent.wordLang'), langSelect(s.wordLang, (v) => { s.wordLang = v; save(); void loadPlayerWords(p); }), t('parent.wordLangHint')),
+      field(t('parent.wordLang'), langSelect(s.wordLang, (v) => { s.wordLang = v; save(); void loadPlayerWords(p).catch(loadFailed); }), t('parent.wordLangHint')),
       field(t('parent.layout'), select<LayoutId>(p.layout, LAYOUT_IDS.map((id) => [id, t(`layouts.${id}`)]), (v) => {
         useLayout(p, v);
         save();
@@ -432,7 +433,7 @@ function ownWordsEditors(p: Profile): HTMLElement[] {
   });
   text.addEventListener('change', () => { s.ownText = text.value.slice(0, OWN_TEXT_MAX).trim(); saveProfile(); paint(); });
   const mix = select<OwnMix>(s.ownMix, (['off', 'some', 'half', 'most'] as const).map((m): [OwnMix, string] => [m, t(`own.mix.${m}`)]), (v) => { s.ownMix = v; saveProfile(); paintPreview(); });
-  const wordLang = langSelect(s.ownWordLang, async (v) => { s.ownWordLang = v; saveProfile(); await loadPlayerWords(p); paintPreview(); });
+  const wordLang = langSelect(s.ownWordLang, async (v) => { s.ownWordLang = v; saveProfile(); await loadPlayerWords(p).catch(loadFailed); paintPreview(); });
   paint();
   return [
     h('fieldset', { class: 'own-words' }, h('legend', {}, t('own.group.words')),

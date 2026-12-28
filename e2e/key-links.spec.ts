@@ -9,8 +9,9 @@ test("a key's statistics have a link: from a closed world's missing keys, its ke
   // The keys stand in the sentence's own line, as links.
   const first = missing.locator('a.key-cap').first();
   const key = (await first.textContent())!;
-  const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
-  expect(Math.abs((await top('.wk-missing b')) - (await top('.wk-missing a.key-cap'))) < 12).toBe(true);
+  // Both measured in one step: the panel still moves while it opens.
+  const apart = await missing.evaluate((p) => Math.abs(p.querySelector('b')!.getBoundingClientRect().y - p.querySelector('a.key-cap')!.getBoundingClientRect().y));
+  expect(apart).toBeLessThan(12);
   await first.click();
   await expect(page.locator('.progress-screen')).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/progress/keys/${encodeURIComponent(key)}$`));

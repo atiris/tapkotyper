@@ -19,4 +19,7 @@ Decisions
 ## Progress
 - 2026-12-28 Step 1 done: `WordSource.marked` + `LevelRuntime.markedWord`; `aim.ts` marks 2 or 3 random stops of a throw. tsc, unit suite (830) and `e2e/aim.spec.ts` green.
 - Decisions: `,` `:` `-` with space known always join two words (`syr, med`), never stand after one. While a digit is trained, unmarked and launch words drop digit groups. The ten-throws tests use `.`, `?` and `3`.
-- Open: only Finish (full `npm run test:affected`, about 15 min with `play.spec`, and the browser range run with `.` held).
+- Finish done: `npm run test:affected -- --base d97b8fe~1` green (37 e2e); browser range run with `.` held, 1366x768: the ring label `ak.` fits and overlaps nothing.
+
+## Done - 2026-12-28
+The range now brings the trained punctuation marks and digits. Nothing left out.

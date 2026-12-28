@@ -845,7 +845,7 @@ export class LullabyMode extends Mode {
   }
 }
 
-/** After this many returns a dragon's tries get one set less and more time per word; after this many its sets have two words and a slip or a late word only restarts that word. */
+/** After this many returns a dragon's tries get one set less and more time per word; after this many its sets have two words and a slip or a late word only restarts that word. The next dragon starts one step easier than the last one ended. */
 const SAFE_AFTER = 3;
 const SOFT_AFTER = 6;
 const SAFE_TIME = 1.25;
@@ -1063,13 +1063,16 @@ export class TakeoffMode extends Mode {
   }
 
   private gone(): void {
-    const L = this.L;
+    const L = this.L, ended = this.flyer!.returns;
     this.done++;
     const before = this.planned;
     this.planned = flockFor(L, this.planned, this.done);
     if (this.planned > before) this.addDragon(true);
     // The next one may be the one just coming: it lands first.
-    if (this.done < this.planned) return this.after(this.flyer!.state === 'come' ? ARRIVE + 0.4 : 1, () => this.flight());
+    if (this.done < this.planned) {
+      this.flyer!.returns = Math.max(0, ended - SAFE_AFTER);
+      return this.after(this.flyer!.state === 'come' ? ARRIVE + 0.4 : 1, () => this.flight());
+    }
     if (this.done >= FLOCK_MAX) L.endMinimum();
     // Tapko calls after them, then the egg comes from the fire.
     this.endT = 0;

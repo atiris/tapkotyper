@@ -138,9 +138,11 @@ interface Play {
 /**
  * Plays a level: a letter every `letter` seconds, and a new word only `word` seconds after the
  * one before began; the count grows and the minimum's clock runs as in the runtime (`playedStep`).
+ * A share of the keys, `wrong`, is mistyped (the same ones every run).
  */
-function play(def: LevelDef, Ctor: new (L: LevelRuntime) => Mode, letter: number, word: number, tick?: (L: LevelRuntime & { clock: number; min: number }) => boolean | void): Play {
-  const L = levelRuntime(def);
+function play(def: LevelDef, Ctor: new (L: LevelRuntime) => Mode, letter: number, word: number, tick?: (L: LevelRuntime & { clock: number; min: number }) => boolean | void, wrong = 0, L = levelRuntime(def)): Play {
+  let seed = 1;
+  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // The runtime fits a target's travel to the child's word pace; a slow child's targets wait near Tapko, so none is missed.
   Object.assign(L as object, { travelTime: () => Math.max(3, word * 1.5), noPressure: word > 0 });
   mode = new Ctor(L);
@@ -171,11 +173,12 @@ function play(def: LevelDef, Ctor: new (L: LevelRuntime) => Mode, letter: number
     next = now + letter;
     keyAt = now;
     if (f.typed === 0) wordAt = now + word;
-    const res = L.core.type(f.word[f.typed]);
+    const res = L.core.type(roll() < wrong ? '#' : f.word[f.typed]);
     if (res.kind === 'done') {
       words++;
       mode.onDone(res.target);
     } else if (res.kind === 'ok') mode.onCorrect(res.target);
+    else if (res.kind === 'wrong') mode.onWrong(res.target);
   }
   return { end: L.clock, min: L.min, gap, gapAt, tail: L.clock - (idleFrom ?? L.clock), over: L.clock - (minAt ?? L.clock), words };
 }
@@ -1267,5 +1270,58 @@ describe('the junkyard', () => {
     expect(L.count).toBe(count + 10);
     expect(prog.words.length).toBe(words + 10);
     expect(L.core.focus()!.typed).toBe(1);
+  });
+});
+
+/** A level runtime whose words are as long as the game's short ones: three letters, or four where longer ones may come; `phrases` notes the words asked for. */
+function shortWords(def: LevelDef, phrases: number[] = []): ReturnType<typeof levelRuntime> {
+  const L = levelRuntime(def);
+  let n = 0;
+  const word = () => 'acegikmoqsuwy'[n++ % 13] + 'bd';
+  Object.assign(L as object, {
+    word: (max = 6, words = 1) => {
+      if (words > 1) phrases.push(words);
+      return Array.from({ length: words }, () => word() + (max > 4 ? 'f' : '')).join(' ');
+    },
+  });
+  return L;
+}
+
+describe('the great swamp and the spells ease after many failures', () => {
+  /** Seconds a letter takes the slow child of the planet's story. */
+  const LETTER = 60 / (WPM[STORIES.indexOf(storyOf(3))] * 5);
+  const LEVELS_HARD = [['w3-5', GreatSwampMode], ['w3-4', SpellMode]] as const;
+
+  it.each(LEVELS_HARD.flatMap(([id, Ctor]) => [0, 0.1, 0.25].map((w) => [id, w, Ctor] as const)))('%s: a child with a share of %f wrong keys finishes', (id, wrong, Ctor) => {
+    const def = levelById(id)!;
+    const p = play(def, Ctor, LETTER, 0, undefined, wrong, shortWords(def));
+    expect(mode!.finished, `${p.words} words in ${p.end.toFixed(0)} s`).toBe(true);
+    if (wrong >= 0.25) expect(p.end).toBeLessThanOrEqual(7 * 60);
+  });
+
+  it('takeoff: a child with a quarter of wrong keys sends the dragons off within seven minutes', () => {
+    const def = LEVELS.find((l) => l.kind === 'takeoff')!;
+    const letter = 60 / (WPM[STORIES.indexOf(storyOf(def.world))] * 5);
+    // A word takes its time at the child's pace, as the runtime fits it (the take-off gives a word 0.6 of the travel).
+    const fitted = class extends TakeoffMode {
+      constructor(L: LevelRuntime) {
+        super(L);
+        Object.assign(L as object, { travelTime: (w: string) => (w.length * letter * 1.5) / 0.6, errors: 0, idleFor: 0 });
+      }
+    };
+    const p = play(def, fitted, letter, 0, undefined, 0.25, shortWords(def));
+    expect(mode!.finished).toBe(true);
+    expect(p.end).toBeLessThanOrEqual(7 * 60);
+  });
+
+  it('a clean child meets no easing: five-word sentence, whole pages with three mushrooms', () => {
+    const phrases: number[] = [];
+    const swamp = levelById('w3-5')!;
+    play(swamp, GreatSwampMode, LETTER, 0, undefined, 0, shortWords(swamp, phrases));
+    expect(phrases).toEqual([5]);
+    const spells = levelById('w3-4')!;
+    play(spells, SpellMode, LETTER, 0, undefined, 0, shortWords(spells));
+    expect((mode as any).broken).toBe(0);
+    expect((mode as any).shroomGone).toHaveLength(3);
   });
 });

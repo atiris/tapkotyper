@@ -468,6 +468,14 @@ const CRUMBLE = 0.9;
 const RISE = 1;
 const PLACE = 1.2;
 const GLOW_S = 3;
+/** Quiet easing after failures: after this many rows broken in a row a slip takes him one stone back, not the whole row. */
+const EASE_ROW_AT = 4;
+/** The sentence's words; after this many spoiled sentences each next one has a word less (down to the fewest), and after the second number a slip only restarts its current word. */
+const SENTENCE_MAX = 5;
+const SENTENCE_MIN = 3;
+const SENTENCE_FEWEST = 2;
+const EASE_SENTENCE_AT = 3;
+const EASE_WORD_AT = 6;
 /** Seconds by the rocket before the journey's swamp ends. */
 const ROCKET_END = 2.5;
 /** The journey's swamp has at least four sets (three fragile stones and the firm fourth) before the shore. */
@@ -549,6 +557,9 @@ export class GreatSwampMode extends SwampHero {
   private crumbs: Crumb[] = [];
   /** Seconds until the next jump back; null when he is not going back. */
   private back: number | null = null;
+  /** Rows broken since the last firm stone he reached, and sentences spoiled. */
+  private brokenRows = 0;
+  private spoiled = 0;
   private slipSaid = false;
   private cradle: { x: number; rise: number } | null = null;
   /** 0..1 of the crystals flying onto the cradle, then on; null before. */
@@ -664,6 +675,7 @@ export class GreatSwampMode extends SwampHero {
     if (this.ahead < SET) return this.ask();
     // The fourth jump: this stone is the new firm one and the view moves on.
     this.base = s;
+    this.brokenRows = 0;
     this.glide(s.x, Math.max(this.home, s.x - this.maxScroll), () => {
       // Only stones gone off the stage on the left go; the view may stop before the shore.
       this.stones = this.stones.filter((o) => o.x > this.scroll - STONE_H || o === s);
@@ -681,6 +693,7 @@ export class GreatSwampMode extends SwampHero {
     this.L.core.release(this.current, false);
     this.L.core.prune();
     this.current = null;
+    this.brokenRows++;
     this.stand!.state = 'cracked';
     this.L.sfx('crack');
     this.back = CRACK_WAIT;
@@ -690,7 +703,7 @@ export class GreatSwampMode extends SwampHero {
     }
   }
 
-  /** One jump back: the stone he leaves crumbles, the one he lands on cracks (unless it is the firm one). */
+  /** One jump back: the stone he leaves crumbles, the one he lands on cracks (unless it is the firm one, or the row is eased and it is the only step). */
   private stepBack(): void {
     const from = this.stones[this.stones.length - 1];
     const to = this.stones[this.stones.length - 2];
@@ -700,7 +713,7 @@ export class GreatSwampMode extends SwampHero {
       this.L.sfx('thud');
       this.L.particles.emit(from.x - this.scroll, from.y, 12, 'dot', ['#8f857a', '#b5ada2', '#6f8a5a'], 120, 6);
       this.stand = to;
-      if (to === this.base) {
+      if (to === this.base || this.brokenRows > EASE_ROW_AT) {
         this.back = null;
         this.ask();
         return;
@@ -738,14 +751,23 @@ export class GreatSwampMode extends SwampHero {
     this.newSentence();
   }
 
-  /** Three to five known words; the word source adds the capital and the period once they are known. */
+  /** Three to five known words (fewer after spoiled sentences); the word source adds the capital and the period once they are known. */
   private newSentence(): void {
-    this.sentence = this.L.core.add(this.L.word(6, 5, 3), {});
+    const max = Math.max(SENTENCE_FEWEST, SENTENCE_MAX - Math.max(0, this.spoiled - EASE_SENTENCE_AT + 1));
+    this.sentence = this.L.core.add(this.L.word(6, max, Math.min(SENTENCE_MIN, max)), {});
   }
 
-  /** A slip spoils the sentence: a new one comes. */
+  /** A slip spoils the sentence: a new one comes; after many, only its current word starts again. */
   private sentenceSlip(): void {
-    this.L.core.release(this.sentence!, false);
+    const tg = this.sentence!;
+    if (this.spoiled >= EASE_WORD_AT) {
+      const from = tg.word.lastIndexOf(' ', tg.typed - 1) + 1;
+      if (from > 0) tg.typed = from;
+      else this.L.core.restart();
+      return;
+    }
+    this.spoiled++;
+    this.L.core.release(tg, false);
     this.L.core.prune();
     this.L.say(pickLine('story.monolithSlip'), 3, 'story');
     this.newSentence();

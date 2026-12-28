@@ -315,6 +315,15 @@ export const SPELL_SLIPS = 3;
 const SPELLS = 3;
 /** The most words the panel shows (a longer spell comes page by page), the size of its words and the gap between them. */
 const SPELL_PAGE = 14;
+/**
+ * Quiet easing by the pages broken in a row (a finished page takes one back): from the first number a
+ * page has a third fewer words (at least the fewest), from the second one more mushroom, from the third
+ * slips no longer break it.
+ */
+const EASE_PAGE_AT = 2;
+const EASE_SHROOM_AT = 3;
+const EASE_UNBROKEN_AT = 5;
+const PAGE_FEWEST = 4;
 const SPELL_SIZE = 36;
 const SPELL_GAP = 22;
 const SPELL_LINE = 54;
@@ -396,7 +405,8 @@ const SHAKE_TIME = 0.4;
  * Planet 4, the spells (copy twist): three sleeping crystals of life peek out of a molehill on the
  * right. A spell is a row of words on the panel in the middle, typed left to right, a long one page
  * by page; three small mushrooms on the panel are the slips a page takes, one goes at each slip, and
- * with the third one the page breaks and new words come in it. A spell cast lights the next crystal with a shout; when all
+ * with the third one the page breaks and new words come in it (pages that keep breaking ease quietly,
+ * see `EASE_PAGE_AT`). A spell cast lights the next crystal with a shout; when all
  * three glow, they fly to Tapko and the level ends.
  */
 export class SpellMode extends Mode {
@@ -411,8 +421,11 @@ export class SpellMode extends Mode {
   /** Words of the cast spells, and the spells cast. */
   private doneWords = 0;
   private cast = 0;
-  /** Seconds since each slip took a mushroom (-1: still there). */
-  private shroomGone = [-1, -1, -1];
+  /** The page's mushrooms: seconds since a slip took each one (-1: still there). */
+  private shroomGone: number[] = [];
+  /** Pages broken in a row, less one for each finished page; and the words of the page being typed. */
+  private broken = 0;
+  private size = 0;
   /** Which crystal shakes, its seconds left, and the seconds until the next one does. */
   private shaking = -1;
   private shakeT = 0;
@@ -452,14 +465,16 @@ export class SpellMode extends Mode {
 
   /** The words of the page being typed. */
   private get page(): string[] {
-    return this.words.slice(this.first, this.first + SPELL_PAGE);
+    return this.words.slice(this.first, this.first + this.size);
   }
 
   /** A page starts at word `at`, with all its mushrooms. */
   private begin(at: number): void {
     this.at = this.first = at;
     this.slips = 0;
-    this.shroomGone = [-1, -1, -1];
+    const all = Math.min(SPELL_PAGE, this.words.length - at);
+    this.size = this.broken < EASE_PAGE_AT ? all : Math.min(all, Math.max(PAGE_FEWEST, Math.round((all * 2) / 3)));
+    this.shroomGone = Array.from({ length: SPELL_SLIPS + (this.broken < EASE_SHROOM_AT ? 0 : 1) }, () => -1);
     this.current = this.L.core.add(this.words[at], {});
   }
 
@@ -468,8 +483,10 @@ export class SpellMode extends Mode {
     this.L.sfx('pop');
     this.at++;
     this.L.core.prune();
+    const turned = this.at - this.first >= this.size;
+    if (turned) this.broken = Math.max(0, this.broken - 1);
     if (this.at < this.words.length) {
-      if (this.at - this.first >= SPELL_PAGE) return this.begin(this.at);
+      if (turned) return this.begin(this.at);
       this.current = this.L.core.add(this.words[this.at], {});
       return;
     }
@@ -491,11 +508,13 @@ export class SpellMode extends Mode {
   }
 
   onWrong(tg: Target | null): void {
-    if (!this.current || tg !== this.current) return;
+    if (!this.current || tg !== this.current || this.broken >= EASE_UNBROKEN_AT) return;
     // Each slip takes a mushroom, from the left.
-    this.shroomGone[SPELL_SLIPS - 1 - this.slips] = 0;
-    if (++this.slips < SPELL_SLIPS) return;
-    // The third slip took the last mushroom: the page fizzles and new words come in it.
+    const mushrooms = this.shroomGone.length;
+    this.shroomGone[mushrooms - 1 - this.slips] = 0;
+    if (++this.slips < mushrooms) return;
+    // The slip took the last mushroom: the page fizzles and new words come in it.
+    this.broken++;
     this.L.core.release(this.current, false);
     this.L.core.prune();
     this.current = null;
@@ -508,7 +527,7 @@ export class SpellMode extends Mode {
 
   update(dt: number): void {
     for (let i = 0; i < SPELLS; i++) if (this.light[i] >= 0) this.light[i] += dt;
-    for (let i = 0; i < SPELL_SLIPS; i++) if (this.shroomGone[i] >= 0) this.shroomGone[i] += dt;
+    for (let i = 0; i < this.shroomGone.length; i++) if (this.shroomGone[i] >= 0) this.shroomGone[i] += dt;
     // Now and then one of the crystals gives a little shake.
     if (this.shaking >= 0 && (this.shakeT -= dt) <= 0) this.shaking = -1;
     if (this.shaking < 0 && (this.shakeIn -= dt) <= 0) {
@@ -518,8 +537,8 @@ export class SpellMode extends Mode {
     }
     // A broken page is gone: new words of the same number come in it.
     if (this.fizzle >= 0 && (this.fizzle -= dt) < 0) {
-      const first = this.first;
-      this.words = this.words.map((w, i) => (i >= first && i < first + SPELL_PAGE ? this.L.word(6, 1) : w));
+      const first = this.first, end = first + this.size;
+      this.words = this.words.map((w, i) => (i >= first && i < end ? this.L.word(6, 1) : w));
       this.begin(first);
     }
     if (this.pause >= 0 && (this.pause -= dt) < 0) {
@@ -577,9 +596,9 @@ export class SpellMode extends Mode {
     g.stroke();
     g.restore();
     // The slips the spell still takes: small mushrooms growing from the panel's top edge; a lost one shrinks away.
-    for (let i = 0; i < SPELL_SLIPS; i++) {
+    for (let i = 0; i < this.shroomGone.length; i++) {
       const k = this.shroomGone[i] < 0 ? 0 : Math.min(1, this.shroomGone[i] / SHROOM_GONE);
-      drawShroom(g, i, p.x1 - 46 - i * 46, p.y - h / 2 + 6, SHROOM_H * (1 - k * 0.6), 1 - k);
+      drawShroom(g, i % SHROOMS.length, p.x1 - 46 - i * 46, p.y - h / 2 + 6, SHROOM_H * (1 - k * 0.6), 1 - k);
     }
     if (this.fizzle >= 0 || this.pause >= 0) return;
     // Each line is centred in the panel.

@@ -295,6 +295,11 @@ describe('invitation', () => {
     expect(slipWords(3, 12)).toBe(0);
   });
 
+  it('the party has one guest per word typed right, at least one, at most one of each kind that got a card', async () => {
+    const { partyGuests } = await import('./meadow-calm');
+    expect([[0, 4], [2, 4], [9, 6], [9, 3]].map(([typed, cards]) => partyGuests(typed, cards))).toEqual([1, 2, 4, 3]);
+  });
+
   it('a slip fades the word, the next one is typed and the level grows by two', () => {
     const L = fakeRuntime(6);
     const mode = new InvitationMode(L);
@@ -1287,7 +1292,12 @@ function shortWords(def: LevelDef, phrases: number[] = []): ReturnType<typeof le
   return L;
 }
 
-describe('the great swamp and the spells ease after many failures', () => {
+/** `words` words of at most `max` letters (four at most), each starting with its own letter in turn. */
+let shortN = 0;
+const shortWord = (max: number, words: number) =>
+  Array.from({ length: max < 6 ? 1 : words }, () => ('acegikmoqsuwy'[shortN++ % 13] + 'bdfhj').slice(0, Math.min(max, 4))).join(' ');
+
+describe('the great swamp, the spells and the wind ease after many failures', () => {
   /** Seconds a letter takes the slow child of the planet's story. */
   const LETTER = 60 / (WPM[STORIES.indexOf(storyOf(3))] * 5);
   const LEVELS_HARD = [['w3-5', GreatSwampMode], ['w3-4', SpellMode]] as const;
@@ -1312,6 +1322,57 @@ describe('the great swamp and the spells ease after many failures', () => {
     const p = play(def, fitted, letter, 0, undefined, 0.25, shortWords(def));
     expect(mode!.finished).toBe(true);
     expect(p.end).toBeLessThanOrEqual(7 * 60);
+  });
+
+  it.each([0, 0.1, 0.25])('wind: a child with a share of %f wrong keys finishes within seven minutes', (wrong) => {
+    const def = levelById('w5-1')!;
+    const letter = 60 / (WPM[STORIES.indexOf(storyOf(def.world))] * 5);
+    // Gusts travel as the runtime fits them (reading time and the child's letters), two short words unless eased.
+    const L = levelRuntime(def);
+    Object.assign(L as object, { word: (max = 4, words = 2) => shortWord(max, words), spawnGap: 2.35 });
+    const fitted = class extends WindMode {
+      constructor(run: LevelRuntime) {
+        super(run);
+        Object.assign(run as object, { travelTime: (w: string) => 6.5 + w.length * letter });
+      }
+    };
+    const p = play(def, fitted, letter, 0, undefined, wrong, L);
+    expect(mode!.finished, `${p.words} words in ${p.end.toFixed(0)} s`).toBe(true);
+    expect(p.end).toBeLessThanOrEqual(7 * 60);
+  });
+
+  it('wind: two words lost in a row make the next one short and its gust never stronger, four make a slip only count', () => {
+    const L = fakeRuntime(20);
+    Object.assign(L, { def: levelById('w5-1')!, word: (max = 6) => 'abcdef'.slice(0, max), reduceMotion: true, share: () => 0 });
+    const m = new WindMode(L);
+    mode = m;
+    const gust = () => L.core.active.find((tg) => tg.data.state === 'come')!;
+    const lose = () => {
+      for (let i = 0; i < 400 && L.core.missed === lost; i++) m.update(0.05);
+      lost = L.core.missed;
+    };
+    let lost = 0;
+    lose();
+    lose();
+    for (let i = 0; i < 200 && !gust(); i++) m.update(0.05);
+    const short = gust();
+    expect([short.word, short.data.eased]).toEqual(['abcd', true]);
+    short.selectable = true;
+    for (let i = 0; i < 2; i++) {
+      L.core.type('a');
+      L.core.type('x');
+      m.onWrong(short);
+    }
+    expect([short.typed, short.data.strong, short.data.rush]).toEqual([0, false, false]);
+    lose();
+    lose();
+    for (let i = 0; i < 200 && !gust(); i++) m.update(0.05);
+    const only = gust();
+    only.selectable = true;
+    L.core.type('a');
+    L.core.type('x');
+    m.onWrong(only);
+    expect(only.typed).toBe(1);
   });
 
   it('a clean child meets no easing: five-word sentence, whole pages with three mushrooms', () => {

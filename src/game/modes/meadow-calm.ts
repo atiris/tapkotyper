@@ -233,11 +233,15 @@ const PARTY_COME = 1.4;
 const PARTY_LINE = 1.2;
 const PARTY_TIME = 4.2;
 
+/** The party's guests: one per word typed right, at least one, at most one of each kind that got a card. */
+export function partyGuests(typed: number, cards: number): number {
+  return Math.max(1, Math.min(typed, cards, FRIENDS.length));
+}
+
 /**
  * The meadow's twist: you write the invitation to the meadow party, one copy row per card
- * (`CopyRow`). A finished card flies as an envelope to a meadow friend. At the end one animal of
- * each kind that got a card comes to the middle, under the line how many were invited (one per
- * word typed right) and came to the party.
+ * (`CopyRow`). A finished card flies as an envelope to a meadow friend. At the end guests come to
+ * the middle (`partyGuests`), under the line how many were invited and came to the party.
  */
 export class InvitationMode extends Mode {
   readonly pictures = PICTURES;
@@ -310,9 +314,10 @@ export class InvitationMode extends Mode {
     if (this.row.onWrong(tg)) this.next();
   }
 
-  /** The guests: one of each kind that got a card, walking or flying in to the middle; above them how many came. */
+  /** The guests walking or flying in to the middle; above them how many came. */
   private renderParty(g: G, time: number): void {
-    const kinds = FRIENDS.slice(0, Math.min(this.cards, FRIENDS.length));
+    const n = partyGuests(this.row.typed, this.cards);
+    const kinds = FRIENDS.slice(0, n);
     const k = ease.outCubic(Math.min(1, time / PARTY_COME));
     kinds.forEach((kind, i) => {
       const from = this.L.vw + 120 + i * 90;
@@ -323,8 +328,7 @@ export class InvitationMode extends Mode {
     });
     const a = Math.min(1, Math.max(0, (time - PARTY_LINE) / 0.4));
     if (a <= 0) return;
-    const n = this.row.typed;
-    const lines = t(n === 1 ? 'story.invitationPartyOne' : n > 1 && n < 5 ? 'story.invitationPartyFew' : 'story.invitationPartyMany', { n }).split('\n');
+    const lines = t(n === 1 ? 'story.invitationPartyOne' : 'story.invitationPartyFew', { n }).split('\n');
     g.save();
     g.globalAlpha = a;
     g.font = `700 44px ${fontFamily()}`;

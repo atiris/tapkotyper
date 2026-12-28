@@ -664,7 +664,6 @@
     ],
     "invitationPartyOne": "{n} animal got an invitation\nand came for the treat!",
     "invitationPartyFew": "{n} animals got an invitation\nand came for the treat!",
-    "invitationPartyMany": "{n} animals got an invitation\nand came for the treat!",
     "goalShout": "GOAL!",
     "cheer": [
       "Hooray!",

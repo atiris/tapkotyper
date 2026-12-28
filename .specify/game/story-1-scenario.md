@@ -19,7 +19,8 @@ zvieratká kopú listy ako loptu a on ich chytá písaním.
    naraz letí viac malých listov.
 4. **Pohostenie po zápase** - postavička pozýva zvieratká z lúky na pohostenie. Pozvánky píše
    slovo po slove, pekne bez chyby; hotová pozvánka letí ako obálka k zvieratku. Na konci
-   prídu tie, ktoré pozvánku dostali.
+   príde toľko zvieratiek, koľko slov bolo napísaných správne, najviac po jednom z každého
+   druhu, ktorý dostal kartu, a aspoň jedno. Toľko ich hovorí aj nápis.
 5. **Ježko** - príde ježko, ktorý zápas nestihol a chce si tiež zahrať. Je to dobrý hráč, preto
    je to ťažšie: zo svojho chrbta striasa naraz dva alebo tri listy. Keď sú všetky listy späť
    u neho, tešia sa obaja.

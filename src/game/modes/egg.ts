@@ -132,15 +132,25 @@ const GUST_AIM: [number, number] = [-0.65, -0.35];
 const LEAN = 0.022;
 /** An untyped gust that reaches him makes him say something about every other time. */
 const GUST_SAY = 0.5;
+/**
+ * Quiet easing by the words lost in a row: from the first number the next word is short and a slip
+ * no longer strengthens its gust, from the second a slip only counts. A typed word takes one step back.
+ */
+const EASE_GUST_AT = 2;
+const EASE_SLIP_AT = 4;
+const EASE_LETTERS = 4;
 
 /**
  * Egg 1, wind on the slope (a word stream): each word comes from the right in a gust, a swirl of
  * air with a leaf or two. Typed, the gust breaks up and he walks on up the path; untyped, it pushes
  * him back a little. A slip makes its gust stronger and its word starts again; a second slip in
  * the same gust sends it into him at once, pushes him back further and makes the way longer.
+ * Words lost in a row ease it (see `EASE_GUST_AT`).
  */
 export class WindMode extends SlopeStream {
   readonly pictures = [...LEAVES, 'obj-egg-plain'];
+  /** Words lost in a row. */
+  private lostRow = 0;
 
   constructor(L: LevelRuntime) {
     super(L, WIND_MAX_WORDS);
@@ -159,10 +169,14 @@ export class WindMode extends SlopeStream {
     return this.L.share() >= 0.5 ? 2 : 1;
   }
 
+  protected nextWord(): string {
+    return this.lostRow >= EASE_GUST_AT ? this.L.word(EASE_LETTERS, 1) : super.nextWord();
+  }
+
   makeMover(word: string): Mover {
     const L = this.L, x = L.vw + GUST_R * 1.5, to = FEET + L.rng.range(...GUST_AIM) * TAPKO_H, by = L.rng.range(GUST_TOP, to);
     const leaves = Array.from({ length: L.rng.int(1, 2) }, (_, i) => ({ pic: L.rng.pick(LEAVES), phase: i * Math.PI + L.rng.range(0, 1) }));
-    return { x, y: by, by, vx: this.speedFor(word, x), vy: 0, rot: 0, vr: 0, age: 0, state: 'come', fade: 0, sprite: '', size: GUST_R * 2, strong: false, grow: 1, rush: false, leaves, phase: L.rng.range(0, 6), x0: x, to };
+    return { x, y: by, by, vx: this.speedFor(word, x), vy: 0, rot: 0, vr: 0, age: 0, state: 'come', fade: 0, sprite: '', size: GUST_R * 2, strong: false, grow: 1, rush: false, eased: this.lostRow >= EASE_GUST_AT, leaves, phase: L.rng.range(0, 6), x0: x, to };
   }
 
   update(dt: number): void {
@@ -188,6 +202,7 @@ export class WindMode extends SlopeStream {
 
   /** A typed gust breaks up in a puff and he walks on up the path. */
   protected onLeave(m: Mover): void {
+    this.lostRow = this.lostRow >= EASE_SLIP_AT ? EASE_GUST_AT : 0;
     m.vx = -30;
     m.vy = -20;
     this.L.particles.emit(m.x, m.y, 8, 'puff', ['rgba(255,255,255,0.35)', 'rgba(232,244,255,0.3)'], 140, 18);
@@ -196,6 +211,7 @@ export class WindMode extends SlopeStream {
 
   /** An untyped gust reaches him and pushes him and the egg a few steps back; a rush further, and the way gets longer. */
   protected onPass(m: Mover): void {
+    this.lostRow++;
     m.vx = -60;
     m.vy = -30;
     this.L.particles.emit(HERO_X + 40, m.y, 8, 'puff', ['rgba(255,255,255,0.35)', 'rgba(232,244,255,0.3)'], 150, 16);
@@ -213,13 +229,14 @@ export class WindMode extends SlopeStream {
     m.fade = Math.min(1, m.fade + dt * 1.2);
   }
 
-  /** A slip in a started gust makes it stronger and its word starts again; a second sends it into him at once. */
+  /** A slip in a started gust makes it stronger and its word starts again; a second sends it into him at once. Eased, it does less. */
   onWrong(tg: Target | null): void {
     if (!tg || this.L.core.locked !== tg) return;
     const m = tg.data as Mover;
-    if (m.state !== 'come' || m.rush) return;
+    if (m.state !== 'come' || m.rush || this.lostRow >= EASE_SLIP_AT) return;
     this.L.core.restart();
     this.L.sfx('whoosh');
+    if (m.eased) return;
     if (!m.strong) {
       m.strong = true;
       m.vx *= STRONG_SPEED;

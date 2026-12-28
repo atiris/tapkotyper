@@ -6,7 +6,6 @@ each in its own clean session. One line per plan in `.todo/`:
 listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line.
 
-- [P1] 114-profile-validation.md - first: a damaged player blanks the start page for everybody
 - [P1] 115-us-semicolon.md - the English lessons stop for good at 9 keys
 - [P1] 116-two-tabs.md - silent loss of progress; 123 builds on it
 - [P1] 117-bubble-lines.md - the promised finger hint and the story's last line are never seen

@@ -11,7 +11,7 @@ import { taskPanel } from '../ui/task-panel';
 import { cornerControls, focusLanguageButton, languageButton, settingsButton } from '../ui/chrome';
 import { standalone } from '../ui/install';
 import { roundButton } from '../ui/hud';
-import { numberPick, profileCard } from '../ui/profile-card';
+import { numberPick, plainCard, profileCard } from '../ui/profile-card';
 import { MAX_PER_ROW, rowSplit } from '../ui/rows';
 import { skyScene } from '../ui/sky';
 import { tapkoVisit } from '../ui/tapko-visit';
@@ -77,7 +77,15 @@ export function startScreen(root: HTMLElement, { task }: { task?: TaskOffer } = 
       app.pendingTask = task?.spec ?? null;
       go('newProfile');
     };
-    const cards = players.map((p, i) => profileCard(p, i, () => void play(p)));
+    // One player that cannot be drawn must not take the start page from the others.
+    const cards = players.map((p, i) => {
+      try {
+        return profileCard(p, i, () => void play(p));
+      } catch (e) {
+        console.error(e);
+        return plainCard(p, () => void selectProfile(p).then(() => go('parent')));
+      }
+    });
     const list = h('div', { class: 'profile-list' });
     arrowFocus(list, '.profile-card');
     let perRow = 0;
@@ -113,7 +121,7 @@ export function startScreen(root: HTMLElement, { task }: { task?: TaskOffer } = 
         h('div', { class: 'start-ghosts' }, guest,
           task ? null : button(t('start.import'), () => void Promise.all([import('./parent'), allTexts()]).then(([m]) => m.importDialog(() => go('start'))), 'btn ghost', 'upload')),
       ]));
-    offPick = pickByNumber(players.length, (i) => void play(players[i]));
+    offPick = pickByNumber(cards.length, (i) => cards[i].click());
   }
 
   const more = task ? null : h('div', { class: 'start-more' },

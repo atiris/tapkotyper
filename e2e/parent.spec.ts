@@ -24,6 +24,21 @@ test('parent changes settings, exports and imports into a fresh browser', async 
   await other.close();
 });
 
+test('an imported damaged player leaves the start page with both cards', async ({ page }) => {
+  await createProfile(page, 'Ema');
+  await page.goto('./');
+  const damaged = { id: 'bad1', name: 'Bo', progress: { levels: [1], worldsDone: null }, settings: 'x', companion: { name: 7, kind: 'dragon' }, stats: { sessions: [null] }, tasks: 'none' };
+  await page.locator('.start-screen .top-right').getByRole('button', { name: 'Settings for parents' }).click();
+  await page.locator('.confirm .btn:not(.primary)').last().click();
+  await page.locator('.data-tab .btn:has-text("Import"), .data-tab .btn:has-text("Load")').first().click();
+  await page.locator('.import input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'tapkotyper', profiles: [damaged] })) });
+  await page.locator('.import .btn.primary').click();
+  await page.goto('./');
+  await expect(page.locator('.profile-card')).toHaveCount(2);
+  await page.locator('.profile-card', { hasText: 'Bo' }).click();
+  await expect(page.locator('.map-screen')).toBeVisible();
+});
+
 test('a settings password locks every way into the parent screen', async ({ page }) => {
   await createProfile(page, 'Ema');
   await page.locator('.top-right .settings-btn').click();

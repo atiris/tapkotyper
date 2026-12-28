@@ -66,6 +66,67 @@ describe('Store', () => {
   });
 });
 
+describe('damaged players', () => {
+  const read = (damage: (p: any) => void) => {
+    const p: any = newProfile('Ema', 'sk');
+    damage(p);
+    return readStore({ profiles: [JSON.parse(JSON.stringify(p))] }).profiles[0];
+  };
+  const defaults = newProfile('Ema', 'sk');
+  const samples: [string, (p: any) => void, (p: ReturnType<typeof read>) => unknown, unknown][] = [
+    ['string for the settings', (p) => { p.settings = 'x'; }, (p) => p.settings, defaults.settings],
+    ['null progress', (p) => { p.progress = null; }, (p) => p.progress.rewards, []],
+    ['null list', (p) => { p.progress.rewards = null; }, (p) => p.progress.rewards, []],
+    ['array for a record', (p) => { p.progress.levels = [3]; }, (p) => p.progress.levels, {}],
+    ['number for a string', (p) => { p.companion.name = 5; }, (p) => p.companion.name, 'Ema'],
+    ['unknown companion kind', (p) => { p.companion.kind = 'dragon'; }, (p) => p.companion.kind, 'fox'],
+    ['unknown font', (p) => { p.settings.font = 'comic'; }, (p) => p.settings.font, 'lexend'],
+    ['one-number word length', (p) => { p.settings.wordLen = [3]; }, (p) => p.settings.wordLen, [2, 6]],
+    ['bad list entry', (p) => { p.progress.unlockedKeys = ['f', 7, 'j']; }, (p) => p.progress.unlockedKeys, ['f', 'j']],
+    ['bad record value', (p) => { p.progress.levels = { a: 2, b: 'x' }; }, (p) => p.progress.levels, { a: 2 }],
+    ['bad session entry', (p) => { p.stats.sessions = [null, { seconds: 5 }, { date: '2026-01-02', cpm: 'x' }]; }, (p) => p.stats.sessions, [{ date: '2026-01-02', seconds: 0, chars: 0, errors: 0, cpm: 0 }]],
+    ['bad key statistics', (p) => { p.stats.keys = { f: 'x', j: { presses: 2, recent: null, days: [{}] } }; }, (p) => p.stats.keys, { j: { presses: 2, errors: 0, recent: [], recentWrong: [], days: [] } }],
+    ['bad task', (p) => { p.tasks = [{ title: 'no id' }, 4]; }, (p) => p.tasks, []],
+    ['bad surprise', (p) => { p.surprises = [{ id: 'a' }]; }, (p) => p.surprises, []],
+    ['a string for a list', (p) => { p.customMessages = 'hi'; }, (p) => p.customMessages, []],
+  ];
+  it.each(samples)('%s', (_, damage, pick, expected) => {
+    expect(pick(read(damage))).toEqual(expected);
+  });
+
+  it('keeps a new and a well used player unchanged', () => {
+    const p = newProfile('Ema', 'sk');
+    expect(readStore({ profiles: [p] }).profiles[0]).toEqual(p);
+    p.companion.accessories = ['cap'];
+    p.companion.randomSlots = ['head'];
+    p.customMessages = ['hi'];
+    p.surprises = [{ id: 's', q: 'q', a: 'a', trigger: 'minutes', n: 5, level: 'w1-1', announce: true, worlds: [0], showDays: 'forever', repeat: true, createdAt: 1, progressFrom: 2, doneAt: '2026-01-01', lastShownAt: '2026-01-02' }];
+    p.tasks = [{ id: 't', title: 'T', group: '5.A', game: 'copy', words: ['a'], text: 'a b', limit: 'both', minutes: 3, dictionary: false, knownOnly: false, world: 'random', finished: 2, best: { seconds: 1, chars: 2, errors: 0, cpm: 3, doneAt: '2026-01-01', try: 2 } }];
+    p.settings.manualKeys = ['f'];
+    p.settings.ownWords = ['pes'];
+    p.settings.wordLang = 'own:abc';
+    Object.assign(p.progress, {
+      introducedKeys: ['f'], levels: { 'w1-1': 3 }, worldsDone: [0], rewards: ['acc:cap'], lastTips: ['a'], scenesSeen: ['key-tab'],
+      beardAt: 5, rangeFinds: ['egg'], rangeRecordAt: 6, parrots: [0], parrotsWon: [0], parrotWonAt: '2026-01-01', parrotCheckedAt: '2026-01-02',
+      parrotFlown: [1], rhythm: { 0: { rhythm: null, top: 90 } }, rhythmTempo: 80, rhythmWon: [0], rhythmNoteList: [{ world: 0, n: 1 }],
+      rhythmNotesAt: '2026-01-03', appTips: { seen: ['a'], lastAt: 7 },
+    });
+    p.stats.keys = { f: { presses: 2, errors: 1, recent: [300, 0], recentWrong: ['j'], days: [{ date: '2026-01-01', presses: 2, errors: 1, rtSum: 300, rtCount: 1 }] } };
+    p.stats.sessions = [{ date: '2026-01-01', seconds: 9, chars: 4, errors: 1, cpm: 40, rhythm: null, rhythmChars: 0 }];
+    expect(readStore({ profiles: [JSON.parse(JSON.stringify(p))] }).profiles[0]).toEqual(p);
+  });
+
+  it('keeps a copy of stored text that does not parse', () => {
+    const local = mem();
+    local.setItem(STORE_KEY, '{oops');
+    const s = new Store(local, mem());
+    s.add(newProfile('Ema', 'sk'));
+    expect(local.getItem(`${STORE_KEY}.broken`)).toBe('{oops');
+    s.removeAll();
+    expect(local.getItem(`${STORE_KEY}.broken`)).toBeNull();
+  });
+});
+
 describe('nickname and seed', () => {
   it('makes the nickname from the name when none is given', () => {
     const p = newProfile('Ema', 'sk');

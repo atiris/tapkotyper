@@ -4,12 +4,20 @@ import { LAYOUT_IDS } from '../keyboard/layouts';
 import { firstKeys } from '../learning/lessons';
 import {
   type CompanionKind,
+  type FontChoice,
+  type GraphicsChoice,
   type LangRef,
   type LayoutId,
+  type OwnMix,
   type ParentLock,
   type Profile,
   type Rollover,
+  type Settings,
+  type SoundLevel,
   type StoreData,
+  type SurpriseTrigger,
+  type TaskGame,
+  type TaskLimit,
   type TaskSpec,
   type Theme,
   COMPANION_KINDS,
@@ -18,9 +26,12 @@ import {
   defaultSettings,
   emptyKeyStat,
 } from './schema';
+import { type Check, bool, entry, list, nullable, num, oneOf, record, shape, text } from './check';
 
 export const STORE_KEY = 'tapkotyper:v1';
 const GUEST_KEY = 'tapkotyper:guest';
+/** Stored text that did not parse, kept aside before a save overwrites it. */
+const BROKEN_KEY = `${STORE_KEY}.broken`;
 
 const THEMES: Theme[] = ['system', 'light', 'dark'];
 
@@ -48,7 +59,6 @@ function nickFrom(name: string): string {
 
 /** The defaults of a task's fields, for a task stored before a field was there. */
 const TASK_DEFAULTS: Omit<TaskSpec, 'id' | 'title'> = { game: 'chase', words: [], text: '', limit: 'time', minutes: 5, dictionary: true, knownOnly: true, world: 'current' };
-const PLAY_DEFAULTS = { finished: 0 };
 const MADE_DEFAULT = { madeAt: 0 };
 
 function isRollover(x: any): x is Rollover {
@@ -68,6 +78,7 @@ export function readStore(raw: any): StoreData {
   const { version: _, ...data } = raw;
   const store: StoreData = { ...emptyStore(), ...data };
   store.profiles = Array.isArray(store.profiles) ? store.profiles.filter(isProfile).map(normalizeProfile) : [];
+  if (langRef(store.language) === undefined) store.language = null;
   if (!isParentLock(store.parentLock)) delete store.parentLock;
   if (typeof store.lockRemovedAt !== 'number' || !Number.isFinite(store.lockRemovedAt)) delete store.lockRemovedAt;
   if (!THEMES.includes(store.theme)) store.theme = 'system';
@@ -77,35 +88,121 @@ export function readStore(raw: any): StoreData {
   return store;
 }
 
-/** Fills fields that are missing in a stored or hand-edited profile from the defaults. */
+const langRef = (v: unknown) => (typeof v === 'string' && (isLang(v) || isOwnRef(v)) ? v : undefined);
+
+// The checks of the fields whose default says too little (see check.ts).
+const kind = oneOf<CompanionKind>(Object.fromEntries(COMPANION_KINDS.map((k) => [k, 1])) as Record<CompanionKind, 1>);
+const texts = list(text);
+const nums = list(num);
+
+const SETTINGS_CHECKS: Record<string, Check> = {
+  activeKeysMode: oneOf<Settings['activeKeysMode']>({ auto: 1, manual: 1 }),
+  manualKeys: texts,
+  wordLen: (v) => (Array.isArray(v) && v.length === 2 && v.every((x) => num(x) !== undefined) ? v : undefined),
+  guide: oneOf<Settings['guide']>({ auto: 1, on: 1, off: 1 }),
+  fingering: oneOf<Settings['fingering']>({ ergonomic: 1, standard: 1 }),
+  hands: oneOf<Settings['hands']>({ on: 1, bold: 1, off: 1 }),
+  font: oneOf<FontChoice>({ lexend: 1, atkinson: 1, opendyslexic: 1 }),
+  graphics: oneOf<GraphicsChoice>({ auto: 1, full: 1, simple: 1 }),
+  theme: oneOf<Theme>({ system: 1, light: 1, dark: 1 }),
+  sound: oneOf<SoundLevel>({ normal: 1, quiet: 1, important: 1, off: 1 }),
+  ownWords: texts,
+  ownMix: oneOf<OwnMix>({ off: 1, some: 1, half: 1, most: 1 }),
+  wordLang: langRef,
+  ownWordLang: langRef,
+};
+
+const PROGRESS_CHECKS: Record<string, Check> = {
+  unlockedKeys: texts,
+  introducedKeys: texts,
+  levels: record(num),
+  worldsDone: nums,
+  rewards: texts,
+  lastTips: texts,
+  scenesSeen: texts,
+  companionsUnlocked: list(kind),
+  beardAt: nullable(num),
+  rangeFinds: texts,
+  rangeRecordAt: nullable(num),
+  parrots: nums,
+  parrotsWon: nums,
+  parrotWonAt: nullable(text),
+  parrotCheckedAt: nullable(text),
+  parrotFlown: nums,
+  rhythm: record(entry({ rhythm: null, top: 0 }, ['top'], { rhythm: nullable(num) })),
+  rhythmTempo: nullable(num),
+  rhythmWon: nums,
+  rhythmNoteList: list(entry({ world: 0, n: 0 }, ['world', 'n'])),
+  rhythmNotesAt: nullable(text),
+  appTips: (v) => shape({ seen: [], lastAt: 0 }, v, { seen: texts }),
+};
+
+const KEY_STAT = entry(emptyKeyStat(), [], {
+  recent: nums,
+  recentWrong: texts,
+  days: list(entry({ date: '', presses: 0, errors: 0, rtSum: 0, rtCount: 0 }, ['date'])),
+});
+
+const SESSION = entry({ date: '', seconds: 0, chars: 0, errors: 0, cpm: 0 }, ['date'], { rhythm: nullable(num), rhythmChars: num });
+
+const TASK = entry({ id: '', title: '', ...TASK_DEFAULTS, finished: 0 }, ['id', 'title'], {
+  group: text,
+  game: oneOf<TaskGame>({ chase: 1, catch: 1, copy: 1, ribbon: 1, transcribe: 1 }),
+  words: texts,
+  limit: oneOf<TaskLimit>({ time: 1, text: 1, both: 1 }),
+  world: oneOf<TaskSpec['world']>({ current: 1, random: 1 }),
+  best: entry({ seconds: 0, chars: 0, errors: 0, cpm: 0, doneAt: '', try: 1 }, ['doneAt']),
+});
+
+const SURPRISE = entry({ id: '', q: '', a: '', trigger: '', repeat: false, createdAt: 0 }, ['id', 'q', 'a', 'trigger'], {
+  trigger: oneOf<SurpriseTrigger>({ level: 1, minutes: 1, levels: 1, stars: 1 }),
+  n: num,
+  level: text,
+  announce: bool,
+  worlds: nums,
+  showDays: (v) => (v === 'forever' ? v : num(v)),
+  progressFrom: num,
+  doneAt: text,
+  lastShownAt: text,
+});
+
+/**
+ * A stored or imported player checked field by field: what is missing or damaged takes its default,
+ * a damaged entry of a list or record is dropped.
+ */
 export function normalizeProfile(p: Profile): Profile {
   const layout = LAYOUT_IDS.includes(p.layout) ? p.layout : undefined;
-  const language = typeof p.language === 'string' && (isLang(p.language) || isOwnRef(p.language)) ? p.language : detectLanguage();
-  const base = newProfile(p.name, language, layout, p.avatar);
-  return {
-    ...base,
-    ...p,
-    language,
-    layout: base.layout,
-    seed: typeof p.seed === 'number' ? p.seed >>> 0 : base.seed,
-    companion: { ...base.companion, ...p.companion, name: p.companion?.name?.trim() || base.companion.name },
-    settings: { ...base.settings, ...p.settings },
-    tasks: Array.isArray(p.tasks) ? p.tasks.map((x) => ({ ...TASK_DEFAULTS, ...PLAY_DEFAULTS, ...x })) : [],
-    progress: { ...base.progress, ...p.progress },
-    stats: {
-      keys: Object.fromEntries(Object.entries(p.stats?.keys ?? {}).map(([k, st]) => [k, { ...emptyKeyStat(), ...st }])),
-      sessions: p.stats?.sessions ?? [],
-    },
-  };
+  const language = langRef(p.language) ?? detectLanguage();
+  const avatar = kind(p.avatar) as CompanionKind | undefined;
+  const base = newProfile(p.name, language, layout, avatar);
+  return shape(base, p, {
+    seed: (v) => (num(v) === undefined ? undefined : (v as number) >>> 0),
+    avatar: kind,
+    language: () => language,
+    layout: () => base.layout,
+    companion: (v) => shape(base.companion, v, {
+      name: (n) => text(n)?.trim() || undefined,
+      kind,
+      accessories: texts,
+      randomSlots: texts,
+    }),
+    customMessages: texts,
+    surprises: list(SURPRISE),
+    tasks: list(TASK),
+    settings: (v) => shape(base.settings, v, SETTINGS_CHECKS),
+    progress: (v) => shape(base.progress, v, PROGRESS_CHECKS),
+    stats: (v) => shape(base.stats, v, { keys: record(KEY_STAT), sessions: list(SESSION) }),
+  });
 }
 
 function isParentLock(l: any): l is ParentLock {
   return !!l && typeof l === 'object' && typeof l.salt === 'string' && typeof l.hash === 'string';
 }
 
+/** Enough of a player to keep: the rest, however damaged, takes defaults (`normalizeProfile`). */
 export function isProfile(p: any): p is Profile {
   return !!p && typeof p === 'object' && typeof p.id === 'string' && typeof p.name === 'string' &&
-    typeof p.progress === 'object' && typeof p.settings === 'object';
+    'progress' in p && 'settings' in p;
 }
 
 /** A new player; without a nickname the name gives one. */
@@ -188,7 +285,8 @@ export class Store {
 
   constructor(private local: Storage | undefined = globalThis.localStorage, private session: Storage | undefined = globalThis.sessionStorage) {
     let raw: any = null;
-    try { raw = JSON.parse(safeGet(local, STORE_KEY) ?? 'null'); } catch { raw = null; }
+    const stored = safeGet(local, STORE_KEY);
+    try { raw = JSON.parse(stored ?? 'null'); } catch { safeSet(local, BROKEN_KEY, stored!); }
     this.data = readStore(raw);
     try {
       const g = JSON.parse(safeGet(session, GUEST_KEY) ?? 'null');
@@ -233,6 +331,7 @@ export class Store {
 
   /** Every player of this browser goes. */
   removeAll(): void {
+    try { this.local?.removeItem(BROKEN_KEY); } catch { /* blocked storage */ }
     this.data.profiles = [];
     this.data.lastProfileId = null;
     this.save();

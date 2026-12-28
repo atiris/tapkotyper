@@ -7,7 +7,7 @@ import { masterySummary, recentTyping } from '../learning/stats';
 import { t } from '../i18n/i18n';
 import { nickname } from '../storage/store';
 import type { Profile } from '../storage/schema';
-import { h } from './dom';
+import { h, icon } from './dom';
 
 /** Players picked by the number keys. */
 export const NUMBERED = 9;
@@ -26,6 +26,13 @@ export function profileCard(p: Profile, i: number, onPick: () => void): HTMLElem
     tapkoElement(p.companion, 'idle', 96),
     h('span', { class: 'profile-name' }, nickname(p)),
     cardStats(p));
+}
+
+/** The card of a player whose card cannot be drawn: the name and the way to the player's settings. */
+export function plainCard(p: Profile, onSettings: () => void): HTMLElement {
+  return h('button', { class: 'profile-card plain', type: 'button', onClick: onSettings },
+    h('span', { class: 'profile-name' }, nickname(p)),
+    h('span', { class: 'profile-settings' }, icon('gear'), t('map.settings')));
 }
 
 /** The Parrot badge on a player's card: the parrot itself, by the character's feet under the number. */

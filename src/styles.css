@@ -665,6 +665,9 @@ a:not(.btn):hover, a:not(.btn):focus-visible { text-decoration: underline; }
 /* The page focuses the first card on open: a ring that keeps the card's round corners. */
 .profile-card:focus-visible { outline-offset: 2px; border-radius: 20px; }
 .profile-card { position: relative; container-type: inline-size; }
+.profile-card.plain { justify-content: center; }
+.profile-settings { display: flex; align-items: center; gap: 6px; color: var(--ink-soft); }
+.profile-settings .icon { width: 1.2em; height: 1.2em; }
 /* A narrowing card moves the character gently toward its right edge, in front of the number behind it. */
 .profile-card > .tapko-stack { align-self: flex-end; margin-right: max(-8px, 100cqw - 118px); width: min(var(--size), 100cqw - 4px); height: min(var(--size), 100cqw - 4px); }
 /* The number key that picks the player, leaning by its card's own angle. */

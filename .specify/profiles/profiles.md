@@ -42,6 +42,8 @@
   A player can also move by link ([teacher-links.md](teacher-links.md)).
 - While the game is in alpha, stored data has no version and no migrations: missing fields
   get their defaults on load and broken parts are dropped, so one damaged player never keeps the others from playing.
+  A player whose start page card still cannot be drawn shows as a plain card with the name and the way to the settings.
+  Stored data that cannot be read at all is kept aside in the browser before it is replaced; deleting every player removes it too.
 - The game open twice (a teacher's link in a new tab, the installed app beside the browser) loses nothing:
   each tab takes over what the other saved.
 - Without the browser's storage the game still plays; it says once, calmly, that progress is not kept.

@@ -1,5 +1,5 @@
 import { ACCURACY } from '../learning/lessons';
-import { localDate } from '../learning/stats';
+import { isWeak, localDate } from '../learning/stats';
 import { hash53 } from './codec';
 import type { TaskResult } from './result';
 import { TASK_GROUP_MAX } from './task';
@@ -80,6 +80,27 @@ export const MASTERED = Math.round(ACCURACY.fair * 100);
 
 export const mastered = (r: Pick<TaskResult, 'accuracy'>): boolean => r.accuracy >= MASTERED;
 
+/** A result's keys that are not going well: an older result may carry good ones too. */
+export const weakOf = (weak: [string, number][]): [string, number][] => weak.filter(([, accuracy]) => isWeak(accuracy));
+
+const COMMON_WEAK_KEYS = 5;
+
+/**
+ * The keys that trouble a group: by the number of students who have them weak in their newest hand-in
+ * of `rows`; at most five, each weak for two students or more. `of` is the number of students.
+ */
+export function commonWeak(rows: StoredResult[]): { key: string; students: number; of: number }[] {
+  const last = new Map<string, StoredResult>();
+  for (const r of [...rows].sort(newestFirst)) if (!last.has(r.student)) last.set(r.student, r);
+  const count = new Map<string, number>();
+  for (const r of last.values()) for (const [key] of weakOf(r.weak)) count.set(key, (count.get(key) ?? 0) + 1);
+  return [...count]
+    .filter(([, students]) => students >= 2)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, COMMON_WEAK_KEYS)
+    .map(([key, students]) => ({ key, students, of: last.size }));
+}
+
 export type SortKey = 'child' | 'date' | 'minutes' | 'accuracy' | 'speed' | 'levels' | 'status';
 export type WriterKey = SortKey | 'group' | 'handIns';
 export interface Sort<K extends string = SortKey> { key: K; desc: boolean }
@@ -128,7 +149,7 @@ export function childSummary(rows: TaskResult[]): ChildSummary {
   const avg = (pick: (r: TaskResult) => number) => (rows.length ? Math.round(rows.reduce((a, r) => a + pick(r), 0) / rows.length) : 0);
   const speeds = rows.map((r) => r.cpm).filter((c) => c > 0);
   const lowest = new Map<string, number>();
-  for (const r of rows) for (const [k, a] of r.weak) lowest.set(k, Math.min(a, lowest.get(k) ?? Infinity));
+  for (const r of rows) for (const [k, a] of weakOf(r.weak)) lowest.set(k, Math.min(a, lowest.get(k) ?? Infinity));
   const said = rows.find((r) => r.levels !== undefined);
   return {
     accuracy: avg((r) => r.accuracy),
@@ -512,7 +533,7 @@ export class TeacherStore {
       const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
       return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const body = this.sorted(rows, sort).map((r) => [r.group ?? '', r.title, r.name, r.date, r.minutes, r.accuracy, r.cpm || '', r.levels ?? '', names.status(mastered(r)), r.weak.map(([k, a]) => `${names.key(k)} ${a} %`).join(', '), r.intact ? '' : '!']);
+    const body = this.sorted(rows, sort).map((r) => [r.group ?? '', r.title, r.name, r.date, r.minutes, r.accuracy, r.cpm || '', r.levels ?? '', names.status(mastered(r)), weakOf(r.weak).map(([k, a]) => `${names.key(k)} ${a} %`).join(', '), r.intact ? '' : '!']);
     return [head, ...body].map((row) => row.map(cell).join(',')).join('\n');
   }
 }

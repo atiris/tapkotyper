@@ -127,7 +127,8 @@
 - **Hodnotenie › Študenti:** a search by part of the name, the group choice (students without a
   group counted: "Bez skupiny (4)") and **Stiahnuť CSV**; every student with a box to tick, the
   name (opens the card), group, hand-ins, the last one, accuracy and speed, sortable on a
-  computer. Ticked students show "Vybraní: N" with **Preradiť do** (the groups, **Nová skupina…**
+  computer. With one group chosen, the line of its most troublesome keys stands above them, as on a
+  set. Ticked students show "Vybraní: N" with **Preradiť do** (the groups, **Nová skupina…**
   asking the name in a small dialog, **Bez skupiny**) and **Preradiť**. A phone shows rows.
 - **A student's card** (results only): on a computer the path "Študenti › group › name", on a
   phone the name with the group under it and a round X (Esc closes it too), without the page's

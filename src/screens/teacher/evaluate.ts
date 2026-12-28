@@ -4,7 +4,7 @@ import { type ResultSet, type Sort, type TeacherStore, type Writer, type WriterK
 import { lineChart } from '../../ui/charts';
 import { button, closeButton, h, icon } from '../../ui/dom';
 import type { Part } from './collect';
-import { NEW_GROUP, askGroupName, brokenMark, choice, clock, closePlace, day, exportCsv, fold, groupName, groupTargets, isPhone, lockMark, openPlace, setStats, span, statusPill, view, weakLine } from './common';
+import { NEW_GROUP, askGroupName, brokenMark, choice, clock, closePlace, commonWeakLine, day, exportCsv, fold, groupName, groupTargets, isPhone, lockMark, openPlace, setStats, span, statusPill, view, weakLine } from './common';
 
 /** The choice of a group to show: every group, each one, and "without a group" when someone has none; `count` adds how many students are without one. */
 function groupFilter(store: TeacherStore, value: string | null, onChange: (g: string | null) => void, count = false, short = false) {
@@ -47,7 +47,7 @@ export function groupsPart(store: TeacherStore): Part {
           h('td', {}, `${st.accuracy} %`),
           h('td', {}, t('teacher.unit.cpm', { n: st.speed })));
         if (!open) return [row];
-        return [row, h('tr', { class: 'set-detail' }, h('td', { colspan: 8 }, h('table', { class: 'set-writers' },
+        return [row, h('tr', { class: 'set-detail' }, h('td', { colspan: 8 }, commonWeakLine(rs), h('table', { class: 'set-writers' },
           h('tbody', {}, ...store.sorted(rs).map((r) => h('tr', { class: r.intact ? '' : 'broken' },
             h('td', {}, h('button', { type: 'button', class: 'child-link', onClick: () => openPlace(`student/${r.student}`, true) }, r.name), brokenMark(r), lockMark(r)),
             h('td', {}, r.title),
@@ -90,6 +90,7 @@ export function setPart(store: TeacherStore, set: ResultSet): Part {
         tile(`${st.ok} / ${rows.length}`, t('teacher.set.ok')),
         tile(`${st.accuracy} %`, t('teacher.child.accuracy')),
         tile(String(st.speed), t('teacher.child.cpm'))),
+      ...[commonWeakLine(rows)].filter((x) => x !== null),
       h('ul', { class: 'teacher-rows' }, ...store.sorted(rows, sort).map((r) => h('li', {}, h('button', { type: 'button', class: `teacher-row${r.intact ? '' : ' broken'}`, onClick: () => openPlace(`student/${r.student}`, true) },
         h('span', { class: 'teacher-row-main' }, h('b', {}, r.name, brokenMark(r), lockMark(r)), h('span', { class: 'hint' }, [r.title, t('teacher.unit.min', { n: r.minutes }), t('teacher.unit.cpm', { n: speedText(r.cpm) })].join(' · '))),
         h('span', { class: 'teacher-row-side' }, h('b', {}, `${r.accuracy} %`), statusPill(mastered(r))),
@@ -160,7 +161,10 @@ export function studentsPart(store: TeacherStore): Part {
     const phoneTarget = h('select', { 'aria-label': t('teacher.students.moveTo') }, ...targets.map(([v, text]) => h('option', { value: v }, t('teacher.students.moveToShort', { group: text }))));
     phoneTarget.value = target;
     for (const s of [deskTarget.select, phoneTarget]) s.addEventListener('change', () => { target = s.value; });
+    // A chosen group is a class: its line counts all of its students, whatever the search shows.
+    const inGroup = view.students ? store.writers().filter((w) => w.group === view.students).flatMap((w) => w.rows) : [];
     body.replaceChildren(...(list.length ? ([
+      commonWeakLine(inGroup),
       h('div', { class: 'teacher-table' }, h('table', { class: 'writers-table' },
         h('thead', {}, h('tr', {}, h('th', { scope: 'col', class: 'pick-col' }, all), ...STUDENT_KEYS.map(th), h('th', { scope: 'col' }, h('span', { class: 'sr-only' }, t('teacher.students.open'))))),
         h('tbody', {}, ...list.map((w) => h('tr', { class: w.intact ? '' : 'broken' },
@@ -228,10 +232,10 @@ export function studentPart(store: TeacherStore, key: string): Part {
           h('div', { class: 'teacher-table' }, h('table', {},
             h('thead', {}, h('tr', {}, ...['task', 'date', 'minutes', 'accuracy', 'speed', 'weak'].map((c) => h('th', { scope: 'col' }, t(c === 'speed' ? 'teacher.sets.speed' : `teacher.col.${c}`))))),
             h('tbody', {}, ...rows.map((r) => h('tr', { class: r.intact ? '' : 'broken' },
-              h('td', {}, r.title, brokenMark(r)), h('td', {}, r.date), h('td', {}, String(r.minutes)), h('td', {}, `${r.accuracy} %`), h('td', {}, String(speedText(r.cpm))), h('td', {}, weakLine(r.weak.slice(0, 3)))))))),
+              h('td', {}, r.title, brokenMark(r)), h('td', {}, r.date), h('td', {}, String(r.minutes)), h('td', {}, `${r.accuracy} %`), h('td', {}, String(speedText(r.cpm))), h('td', {}, weakLine(r.weak) || t('teacher.student.noWeak'))))))),
           h('ul', { class: 'teacher-rows' }, ...rows.map((r) => h('li', { class: `hand-in${r.intact ? '' : ' broken'}` },
             h('span', { class: 'hand-in-top' }, h('b', {}, r.title, brokenMark(r)), h('b', {}, `${r.accuracy} %`)),
-            h('span', { class: 'hint' }, [r.date, t('teacher.unit.min', { n: r.minutes }), t('teacher.unit.cpm', { n: speedText(r.cpm) }), r.weak.length ? t('teacher.student.weak', { keys: weakLine(r.weak.slice(0, 3)) }) : ''].filter(Boolean).join(' · '))))))),
+            h('span', { class: 'hint' }, [r.date, t('teacher.unit.min', { n: r.minutes }), t('teacher.unit.cpm', { n: speedText(r.cpm) }), weakLine(r.weak) ? t('teacher.student.weak', { keys: weakLine(r.weak) }) : t('teacher.student.noWeak')].filter(Boolean).join(' · '))))))),
     ],
   };
 }

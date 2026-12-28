@@ -1241,6 +1241,7 @@
     "bandBetween": "Accuracy from {from} % to under {to} % over the key's last {n} presses",
     "bandUnder": "Accuracy under {to} % over the key's last {n} presses",
     "practiceKeys": "Keys to practise",
+    "noWeak": "No key gives you trouble. Keep it up!",
     "keyLine": "{acc} % right, press it with",
     "drill": "Short practice",
     "drillTip": "Two minutes of practice, mostly of the keys: {keys}",
@@ -2137,7 +2138,9 @@
     },
     "set": {
       "results": "results",
-      "ok": "mastered"
+      "ok": "mastered",
+      "weak": "Most often troublesome: {keys}",
+      "weakItem": "{key} ({n} of {of})"
     },
     "students": {
       "search": "Find a student (part of the name)",
@@ -2155,7 +2158,8 @@
     "student": {
       "crumbs": "Path",
       "oneHandIn": "The progress shows from the second hand-in.",
-      "weak": "weak: {keys}"
+      "weak": "weak: {keys}",
+      "noWeak": "no weak keys"
     },
     "child": {
       "accuracy": "average accuracy",

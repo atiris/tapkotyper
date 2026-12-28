@@ -1953,6 +1953,7 @@ body.reduce-motion .round-btn.timer.ending { --rb: #d9661f; --rb-ring: #ff8a3d; 
 .sets-table tr.open td { background: var(--paper-2); }
 .set-detail > td { background: var(--paper-2); padding: 0 0.5rem 0.6rem 2.5rem; }
 .set-writers { width: 100%; border-collapse: collapse; }
+.common-weak { margin: 0; padding: 0.4rem 0; font-weight: 600; }
 .teacher-table .set-writers td { border-top: 0; border-bottom: 1px solid var(--line); padding: 0.3rem 0.5rem; }
 .set-writers tr.broken td { color: var(--danger-ink); }
 .child-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }

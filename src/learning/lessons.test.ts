@@ -174,7 +174,8 @@ describe('statistics', () => {
       recordPress(p, 'f', 'f', 400);
       recordPress(p, 'j', i % 2 ? 'h' : 'j', 400);
     }
-    expect(weakKeys(p, ['f', 'j'])[0].key).toBe('j');
+    // f has every press right, so it is not a key to practise.
+    expect(weakKeys(p, ['f', 'j']).map((r) => r.key)).toEqual(['j']);
   });
 
   it('counts only the last presses, so old mistakes fade out', () => {

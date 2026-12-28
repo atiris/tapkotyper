@@ -339,6 +339,8 @@ export function keysTab(p: Profile, close: () => void, start: string | null = nu
   const heat = clickableHeatmap(showKey);
   showKey(start);
   const weak = weakKeys(p, activeKeys(p));
+  // "No key is weak" is said only once some key has enough presses to tell.
+  const measured = activeKeys(p).some((k) => (keyReport(p, k)?.window ?? 0) >= 5);
   const total = Object.values(p.stats.keys).reduce((a, s) => a + s.presses, 0);
   // The placement check measures the keys from the start of the lesson order; it only ever adds keys, so it may run any time.
   const check = button(t('stats.placement'), () => { close(); go('level', { id: 'placement' }); }, 'btn', 'keyboard');
@@ -359,7 +361,7 @@ export function keysTab(p: Profile, close: () => void, start: string | null = nu
           keyCap(layout(), r.key, () => showKey(r.key)),
           h('span', {}, t('stats.keyLine', { acc: Math.round(r.accuracy * 100) }), ' ', fingerChip(layout(), r.key))))),
         drill)
-        : null,
+        : measured ? h('p', { class: 'hint' }, t('stats.noWeak')) : null,
       detail));
 }
 

@@ -2,7 +2,7 @@ import { IDLE_STOP_S } from '../game/levels';
 import { earnWardrobe } from '../game/wardrobe-time';
 import { LAYOUTS } from '../keyboard/layouts';
 import { type KeyStat, type Profile, type SessionRecord, emptyKeyStat } from '../storage/schema';
-import { MASTERY_WINDOW, STATS_WINDOW, keyMastery, lessonOrder, median, shiftKeyOf } from './lessons';
+import { ACCURACY, MASTERY_WINDOW, STATS_WINDOW, keyMastery, lessonOrder, median, shiftKeyOf } from './lessons';
 
 const RECENT_KEEP = Math.max(STATS_WINDOW, MASTERY_WINDOW * 2);
 export const RECENT_WRONG_KEEP = 30;
@@ -198,11 +198,14 @@ export function keyboardSummary(profile: Profile): KeyboardSummary {
   };
 }
 
-/** Keys that need practice most, worst first (only keys with enough data). */
+/** Whether a recent accuracy in percent is not going well yet. */
+export const isWeak = (percent: number): boolean => percent < Math.round(ACCURACY.good * 100);
+
+/** Keys that need practice, worst first: only those with enough data and not going well yet, so maybe none. */
 export function weakKeys(profile: Profile, keys: string[], count = 3): KeyReport[] {
   return keys
     .map((k) => keyReport(profile, k))
-    .filter((r): r is KeyReport => !!r && r.window >= 5)
+    .filter((r): r is KeyReport => !!r && r.window >= 5 && isWeak(Math.round(r.accuracy * 100)))
     .sort((a, b) => a.score - b.score)
     .slice(0, count);
 }

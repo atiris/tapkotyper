@@ -21,7 +21,7 @@ export interface TaskResult {
   cpm: number;
   /** Levels the child has finished so far, their current level. */
   levels?: number;
-  /** The weakest keys now, with their recent accuracy in percent, weakest first. */
+  /** The keys not going well yet, with their recent accuracy in percent, weakest first. */
   weak: [string, number][];
   /** The super player removed or changed the settings password on the child's device without the current one. */
   lockRemoved?: true;

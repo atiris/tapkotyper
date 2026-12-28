@@ -1241,6 +1241,7 @@
     "bandBetween": "Přesnost od {from} % do méně než {to} % z posledních {n} stisknutí klávesy",
     "bandUnder": "Přesnost pod {to} % z posledních {n} stisknutí klávesy",
     "practiceKeys": "Klávesy na procvičení",
+    "noWeak": "Žádná klávesa ti nedělá potíže. Jen tak dál!",
     "keyLine": "{acc} % správně, mačkej",
     "drill": "Krátké cvičení",
     "drillTip": "Během dvouminutového cvičení procvičí hlavně klávesy: {keys}",
@@ -2137,7 +2138,9 @@
     },
     "set": {
       "results": "výsledků",
-      "ok": "zvládli"
+      "ok": "zvládli",
+      "weak": "Nejčastěji dělají potíže: {keys}",
+      "weakItem": "{key} ({n} z {of})"
     },
     "students": {
       "search": "Hledat studenta (část jména)",
@@ -2155,7 +2158,8 @@
     "student": {
       "crumbs": "Cesta",
       "oneHandIn": "Vývoj se ukáže od druhého odevzdání.",
-      "weak": "slabé: {keys}"
+      "weak": "slabé: {keys}",
+      "noWeak": "žádná slabá klávesa"
     },
     "child": {
       "accuracy": "průměrná přesnost",

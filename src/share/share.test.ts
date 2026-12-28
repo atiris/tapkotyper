@@ -6,7 +6,7 @@ import { OVERALL_ID, makeOverallResult, makeResult, parseResult, playerId, resul
 import type { TaskSpec } from '../storage/schema';
 import { type FinishedTask, activeTask, addTask, betterRun, keepTeacherTask, noteTask, parseTask, recordTaskRun, taskCode } from './task';
 import { parseTapko, tapkoFile, tapkoName } from './tapko-file';
-import { type SortKey, TeacherStore, childSummary, fingerprint, newest, nextSort, recentByGroup, sortWriters } from './teacher';
+import { type SortKey, TeacherStore, childSummary, commonWeak, fingerprint, newest, nextSort, recentByGroup, sortWriters } from './teacher';
 import { moveCode, parseMove, trimHistory } from './transfer';
 
 const b64 = (bytes: number[]) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -424,6 +424,20 @@ describe('results', () => {
     expect(rows.map((r) => r.date)).toEqual(['2026-10-13', '2026-10-06']);
     expect(childSummary(rows)).toEqual({ accuracy: 85, cpm: 55, minutes: 5, levels: 12, weak: [['ď', 61], ['ô', 68], ['p', 72], ['ľ', 75]] });
     expect(childSummary(rows.slice(1)).levels).toBeUndefined();
+  });
+});
+
+describe('the keys that trouble a group', () => {
+  it('counts students by their newest hand-in, only keys under the bound, weak for two or more', async () => {
+    const s = await teacherStore();
+    const base = { title: 'T', minutes: 2, accuracy: 90, cpm: 50 };
+    const hand = (name: string, taskId: string, date: string, weak: [string, number][]) => s.add({ ...base, name, taskId, date, weak }, true, 'link');
+    hand('Ema', 'a', '2026-10-01', [['q', 50], ['x', 50]]);
+    hand('Ema', 'b', '2026-10-08', [['d', 61], ['y', 93], ['a', 94]]);
+    hand('Jan', 'b', '2026-10-08', [['d', 80], ['y', 70], ['a', 100]]);
+    hand('Ivo', 'b', '2026-10-08', [['d', 90], ['q', 40], ['a', 99]]);
+    expect(commonWeak(s.results)).toEqual([{ key: 'd', students: 3, of: 3 }, { key: 'y', students: 2, of: 3 }]);
+    expect(commonWeak(s.results.filter((r) => r.name === 'Ema'))).toEqual([]);
   });
 });
 

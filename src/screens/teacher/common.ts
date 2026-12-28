@@ -1,7 +1,7 @@
 import { go } from '../../app/app';
 import { locale, t, tn } from '../../i18n/i18n';
 import { TASK_GROUP_MAX } from '../../share/task';
-import { type ResultSet, type StoredResult, TeacherStore, type Writer, mastered } from '../../share/teacher';
+import { type ResultSet, type StoredResult, TeacherStore, type Writer, commonWeak, mastered, weakOf } from '../../share/teacher';
 import { button, download, h, icon, modal } from '../../ui/dom';
 import { keyLabel } from '../../ui/keyboard-guide';
 
@@ -57,7 +57,13 @@ export const day = (ms: number): string => new Date(ms).toLocaleDateString(local
 export const clock = (ms: number): string => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 export const span = (s: ResultSet): string => (clock(s.start) === clock(s.end) ? clock(s.start) : `${clock(s.start)}–${clock(s.end)}`);
 export const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-export const weakLine = (weak: [string, number][]): string => weak.map(([k]) => keyLabel(k)).join(' ');
+export const weakLine = (weak: [string, number][]): string => weakOf(weak).slice(0, 3).map(([k]) => keyLabel(k)).join(' ');
+
+/** The line naming the keys weak for more students of these results; none when no key is. */
+export function commonWeakLine(rows: StoredResult[]): HTMLElement | null {
+  const keys = commonWeak(rows).map((w) => t('teacher.set.weakItem', { key: keyLabel(w.key), n: w.students, of: w.of }));
+  return keys.length ? h('p', { class: 'common-weak' }, t('teacher.set.weak', { keys: keys.join(', ') })) : null;
+}
 export const isPhone = (): boolean => matchMedia('(max-width: 699px)').matches;
 
 /** A button's label: the long text on a computer, the short one on a phone. */

@@ -18,3 +18,10 @@ kind line only once some key has 5 presses, and then offers no drill. A result k
 
 ## Finish
 `npm run test:affected`; the teacher's page with sample results in the browser, desktop and phone width.
+
+## Done - 2026-12-28
+Shipped: only keys below 94 % count as weak; sets and the group-filtered Students view name the most common weak keys.
+Checked: `test:affected` since the step commit (64 of 65; `key-links` measured two positions while the panel was
+still opening, about 1 run in 8 - fixed in its own commit, 16 of 16 then); in the browser with five sample results
+at desktop and 375 px width the line, the student cards and the set page were right, no overflow.
+Nothing left out.

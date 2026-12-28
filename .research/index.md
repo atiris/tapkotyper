@@ -95,3 +95,7 @@ Dropped on purpose:
 - Daily goal timers that lock games until met - homework pressure; the weekly goal never locks anything.
 - Keyboard covers or "no peeking" camera checks - studies are mixed (in a small Valdosta State thesis, classes with covered keys made more errors) and the guide already fades by mastery.
 - Paid content, ads, accounts, cloud sync - conflict with principle 4.
+
+## Scout runs
+
+Surveys of the whole project with ranked recommendations and what was decided: [scout/](scout/index.md).

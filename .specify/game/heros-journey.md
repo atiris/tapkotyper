@@ -82,7 +82,7 @@
      the back of the meadow (they flew here at the valley's take-off) and wave.
   4. **The swamp** (the planet's swamp): the great swamp's fragile stones (three stones and the
      firm fourth, a slip cracks one and he goes back), without the log and the monolith, at
-     least four sets before the shore. The little dragon flies, hovering over the character's head. It
+     least four sets before the shore. The little dragon flies, hovering behind the character's shoulder, clear of the word. It
      ends on the shore, where the rocket stands ready on the grass.
   5. **The take-off** (the same shore): the rocket world's command game on the ground. The
      rocket stands away from the water, wholly in sight, the character beside it with a step of room. It accepts at least seven

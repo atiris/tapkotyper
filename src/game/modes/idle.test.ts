@@ -269,14 +269,19 @@ describe("the dragon story's hero's journey, part by part", () => {
     expect(crystal.state).toBe('cracked');
   });
 
-  it('the swamp: four sets of stones before the shore, the little dragon hovering above Tapko', () => {
-    let hover = Infinity;
+  it('the swamp: four sets of stones before the shore, the little dragon hovering behind Tapko, under the word', () => {
+    let low = Infinity, high = 0, left = Infinity;
     play(part(3), GreatSwampMode, 0.15, 0, () => {
       const f = (mode as any).friendSpot();
-      if (f.lift !== undefined) hover = Math.min(hover, f.lift);
+      if (f.lift === undefined) return;
+      low = Math.min(low, f.lift);
+      high = Math.max(high, f.lift);
+      left = Math.min(left, f.x);
     });
     expect((mode as any).jumps).toBeGreaterThanOrEqual(16);
-    expect(hover).toBeGreaterThan(150);
+    expect(low).toBeGreaterThan(80);
+    expect(high).toBeLessThan(130);
+    expect(left).toBeGreaterThanOrEqual(50);
   });
 
   it('the take-off: the rocket accepts at least seven commands before its countdown', () => {

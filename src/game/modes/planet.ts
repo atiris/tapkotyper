@@ -480,9 +480,11 @@ const EASE_WORD_AT = 6;
 const ROCKET_END = 2.5;
 /** The journey's swamp has at least four sets (three fragile stones and the firm fourth) before the shore. */
 const JOURNEY_JUMPS = 4 * SET;
-/** The little dragon hovers above Tapko's head, a little behind him, bobbing gently (pixels, seconds). */
-const HOVER_BACK = 80;
-const HOVER_UP = TAPKO_H * 0.8;
+/** The little dragon hovers behind Tapko's shoulder, bobbing gently (pixels, seconds): under the word above his head. */
+const HOVER_BACK = 125;
+const HOVER_UP = TAPKO_H * 0.4;
+/** His middle stays this far in from the stage's left edge, also while he trails a moving view. */
+const HOVER_EDGE = 50;
 const HOVER_BOB = 8;
 const HOVER_BOB_S = 1.6;
 const CRADLE_H = 190;
@@ -540,7 +542,7 @@ interface Crumb {
 export class GreatSwampMode extends SwampHero {
   readonly pictures = [...SWAMP_PICTURES, 'obj-swamp-stone-broken', 'obj-swamp-log', 'obj-cradle', ...LIFE_CRYSTALS, ...STANDING_ROCKET];
   private readonly journey = this.L.def.variant === 'journey';
-  /** The little dragon flies after him above his head (in the scene), and the seconds he has stood by the rocket. */
+  /** The little dragon flies after him behind his shoulder (in the scene),and the seconds he has stood by the rocket. */
   private friend: { x: number; y: number } | null = null;
   private atRocket: number | null = null;
   private gap = 200;
@@ -629,12 +631,12 @@ export class GreatSwampMode extends SwampHero {
     return !this.journey && super.logDue(reach);
   }
 
-  /** The little dragon flies: it hovers above his head, a little behind him, bobbing gently. */
+  /** The little dragon flies: it hovers behind his shoulder, bobbing gently. */
   friendSpot(): { x: number; y: number; lift?: number } {
     const f = this.friend;
     if (!f) return super.friendSpot();
     const bob = this.L.reduceMotion ? 0 : Math.sin((this.t * Math.PI * 2) / HOVER_BOB_S) * HOVER_BOB;
-    return { x: f.x - this.scroll, y: f.y, lift: HOVER_UP + bob };
+    return { x: Math.max(HOVER_EDGE, f.x - this.scroll), y: f.y, lift: HOVER_UP + bob };
   }
 
   /** Where the little dragon heads for in the scene: over his feet, wherever he jumps. */

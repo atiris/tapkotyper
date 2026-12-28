@@ -8,8 +8,14 @@ Decisions
 - **Hero's journey, swamp:** the little dragon hovers exactly where the word label is (`src/game/modes/planet.ts:476`, `kit/hero.ts:88`). He hovers behind the character's shoulder, lower and further back, never under a label up to 12 letters and never outside the left edge.
 
 ### Step 1 - Three fixes
-- [ ] Code; no per-frame text measuring (labels cache their widths)
-- [ ] Screenshots before and after at 1366x768 and 1024x768, light and dark, judged by a subagent that answers in text
+- [x] Code; no per-frame text measuring (labels cache their widths)
+- [x] Screenshots before and after at 1366x768 and 1024x768, light and dark, judged by a subagent that answers in text
 
 ## Finish
 `npm run test:affected`; `node scripts/perf.mjs --machine slow --low --budget --only meadow-1,valley-5`.
+
+## Done - 2026-12-28
+- Meadow: a word stops 12 px right of the gloves (`GLOVES_REACH`), its leaf flies on under it. With no time pressure the waiting leaves share one place, so their labels stack; in timed play they are spread out.
+- Take-off: `drawRow` got a `plate` option, used only by the dragons' flight (the other rows already stand on a plate or card); waiting words are 72 % ink there (about 4.8:1).
+- Swamp: the little dragon hovers behind the shoulder (lift 0.4 of Tapko's height, 125 px back), never left of x 50. The unit test and `.specify/game/heros-journey.md` follow.
+- Verified: `npm run test:affected`, slow-low frame budget of meadow-1 and valley-5, before/after screenshots at 1366x768 and 1024x768 in light and dark.

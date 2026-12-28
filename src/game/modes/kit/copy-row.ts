@@ -1,4 +1,4 @@
-import { drawCached, fontFamily, type G, wordBox } from '../../../gfx/draw';
+import { drawCached, fontFamily, type G, roundRect, WORD, wordBox } from '../../../gfx/draw';
 import { storyOf } from '../../levels';
 import type { LevelRuntime } from '../../runtime';
 import type { Target } from '../../typing';
@@ -23,6 +23,8 @@ const SLIP_FADE = 0.6;
 const SLIP_TRACE = 0.2;
 const WORD_SIZE = 40;
 const WORD_GAP = 26;
+/** Room of the row's plate at both ends. */
+const PLATE_PAD = 24;
 
 /**
  * The copy twist's row (a clean line): 3 to 4 words typed from left to right. A slip turns the
@@ -107,9 +109,11 @@ export class CopyRow {
 
 /**
  * A row of words centred at (cx, y), fitted into `width`: the word at `at` is the target `current`
- * (its label), the ones before it in `ink`, the next ones faint; a slipped word (`slip` seconds) fades red to a trace. Returns its width.
+ * (its label), the ones before it in `ink`, the next ones faint; a slipped word (`slip` seconds) fades red to a trace.
+ * `plate` puts the label's light plate under the row, for a row on the open sky; there the next words are darker,
+ * still readable at 4.5:1. Returns the row's width.
  */
-export function drawRow(g: G, L: LevelRuntime, row: { word: string; slip: number }[], at: number, current: Target | null, cx: number, y: number, width: number, ink: string): number {
+export function drawRow(g: G, L: LevelRuntime, row: { word: string; slip: number }[], at: number, current: Target | null, cx: number, y: number, width: number, ink: string, plate = false): number {
   const measure = (size: number) => {
     const widths = row.map((s) => wordBox(s.word, size).w);
     return { widths, total: widths.reduce((a, b) => a + b, 0) + WORD_GAP * (row.length - 1) };
@@ -124,8 +128,19 @@ export function drawRow(g: G, L: LevelRuntime, row: { word: string; slip: number
     const s = row[i], c = x + w / 2;
     x += w + WORD_GAP;
     const fading = s.slip >= 0 && s.slip < SLIP_FADE;
-    return { word: s.word, c, label: i === at && !!current, fading, ink: s.slip >= 0 ? SLIP_INK : ink, alpha: s.slip >= 0 ? Math.max(SLIP_TRACE, 1 - (1 - SLIP_TRACE) * s.slip / SLIP_FADE) : i < at ? 1 : 0.35 };
+    return { word: s.word, c, label: i === at && !!current, fading, ink: s.slip >= 0 ? SLIP_INK : ink, alpha: s.slip >= 0 ? Math.max(SLIP_TRACE, 1 - (1 - SLIP_TRACE) * s.slip / SLIP_FADE) : i < at ? 1 : plate ? 0.72 : 0.35 };
   });
+  if (plate) {
+    const w = total + 2 * PLATE_PAD, ph = h + 12;
+    drawCached(g, `copy-row-plate|${w}|${ph}`, cx - w / 2, y - ph / 2, w, ph, (c) => {
+      c.fillStyle = WORD.plate;
+      roundRect(c, 1, 1, w - 2, ph - 2, ph / 2 - 1);
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = WORD.edge;
+      c.stroke();
+    });
+  }
   const write = (to: G, word: (typeof words)[number], wx: number, wy: number) => {
     to.font = font;
     to.textAlign = 'center';

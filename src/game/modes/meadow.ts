@@ -2,7 +2,7 @@ import { pickLine } from '../../app/app';
 import { VH } from '../../engine/loop';
 import { ease } from '../../engine/tween';
 import { sprite } from '../../gfx/assets';
-import { blob, drawFace, drawSprite, type G } from '../../gfx/draw';
+import { blob, drawFace, drawSprite, type G, wordBox } from '../../gfx/draw';
 import { t } from '../../i18n/i18n';
 import { TAPKO_H, TAPKO_X } from '../mode';
 import type { LevelRuntime } from '../runtime';
@@ -227,6 +227,8 @@ const SAVE_SPEED = 950;
 
 /** The picture's palms face the viewer; leaning right they reach for leaves coming from the right. */
 const GLOVES: CatcherLook = { pic: 'obj-gloves', h: 72, lean: 0.55, at: [0.3, 0], fallback: glovesFallback };
+/** How far the leaning gloves reach right of their middle. */
+const GLOVES_REACH = 62;
 
 /** A creature that brings a leaf, kicks it on, watches it fly and goes home. */
 interface Critter {
@@ -589,9 +591,11 @@ export class MeadowMode extends ApproachMode {
   render(g: G): void {
     const list = [...this.L.core.targets].sort((a, b) => (a.data as Mover).y - (b.data as Mover).y);
     for (const tg of list) this.drawMover(g, tg.data as Mover);
+    // A word stops short of the gloves and Tapko behind them, while its leaf flies on under it.
+    const left = this.gloves.x + GLOVES_REACH + 12, icon = this.L.style !== 'copy';
     for (const tg of list) {
       const m = tg.data as Mover;
-      if (m.state === 'come') this.L.label(g, tg, m.x, Math.max(40, m.y - m.size * 0.55 - 26));
+      if (m.state === 'come') this.L.label(g, tg, Math.max(m.x, left + wordBox(tg.word, 40, icon).w / 2), Math.max(40, m.y - m.size * 0.55 - 26));
     }
     this.drawExtras(g);
   }

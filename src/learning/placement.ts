@@ -1,6 +1,7 @@
 import { STAR_STEPS } from '../game/levels';
 import { type Finger, type Layout, LAYOUTS, homeKey, stepsFor } from '../keyboard/layouts';
 import type { LayoutId } from '../storage/schema';
+import type { WordSource } from '../words/words';
 import { ACCURACY, DIACRITICS, SPACE, lessonGroups, median, reactionLimit, shiftKeyOf } from './lessons';
 
 /**
@@ -23,21 +24,27 @@ export interface PlacementPress {
   pos: number;
 }
 
-/** One stage: the newest group in focus, the words from the keys passed so far and the group. */
+/** One stage: its new keys (one to three lesson groups) in focus, the words from the keys passed so far and the new ones. */
 export interface PlacementStage {
-  group: string[];
+  fresh: string[];
   keys: string[];
 }
 
-/** The groups of the stages: one per lesson group, without diacritics when the parent turned them off. */
+/** The groups the stages take their new keys from: the lesson groups, without diacritics when the parent turned them off. */
 export function placementGroups(layout: LayoutId, noDiacritics: boolean): string[][] {
   return lessonGroups(layout).map((g) => g.filter((k) => !(noDiacritics && DIACRITICS.has(k)))).filter((g) => g.length);
 }
 
-/** Presses a stage needs at least, presses of each of its new keys, and the most targets it takes. */
+/** Presses a stage needs at least, presses of each of its new keys, and of a new key that one slip alone would fail. */
 export const STAGE_PRESSES = 25;
 export const STAGE_FOCUS_PRESSES = 6;
-export const STAGE_TARGETS = 8;
+export const STAGE_SLIP_PRESSES = 10;
+/** The most targets of a stage of one, two and three groups; three is the most groups a stage takes. */
+export const STAGE_TARGETS = [8, 11, 14];
+/** Targets tried for each one shown: in a stage of one group, and in one of more, where a press a new key still needs weighs NEED_WEIGHT far contrast pairs. */
+const TRIES = 5;
+const TRIES_MORE = 40;
+const NEED_WEIGHT = 20;
 /** Stages in a row without a passed key that end the check. */
 export const STAGE_MISSES = 3;
 /** Seconds of typing after which the check ends at the latest. */
@@ -74,6 +81,13 @@ export function keyPasses(presses: PlacementPress[], key: string, layout: Layout
   if (!own.length) return false;
   const rts = typingRts(own);
   return own.filter((x) => x.ok).length / own.length >= KEY_ACCURACY && (!rts.length || median(rts) <= reactionLimit(difficulty));
+}
+
+/** Presses a new key still needs for its verdict: up to the least number, or more when its only wrong press would fail it. */
+function pressesLeft(presses: PlacementPress[], key: string, layout: LayoutId): number {
+  const own = pressesOf(presses, key, layout);
+  const slip = own.filter((x) => !x.ok).length === 1 && (own.length - 1) / own.length < KEY_ACCURACY;
+  return Math.max(0, (slip ? STAGE_SLIP_PRESSES : STAGE_FOCUS_PRESSES) - own.length);
 }
 
 // ---- the touch-typing signal ---------------------------------------------------------------
@@ -252,13 +266,16 @@ export type PlacementEnd = 'all' | 'misses' | 'signal' | 'time';
 
 /**
  * The check's course: presses come in, after each target it decides whether the stage goes on, or
- * judges its new keys one by one and the next stage starts or the check ends.
+ * judges its new keys one by one and the next stage starts or the check ends. While every new key
+ * passes, the next stage takes one group more (at most three); a failed key brings back one group.
  */
 export class PlacementCheck {
   readonly groups: string[][];
   readonly presses: PlacementPress[] = [];
-  /** The current stage. */
-  stage = 0;
+  /** The first group of the current stage. */
+  at = 0;
+  /** How many groups the current stage takes. */
+  private span = 1;
   /** The keys passed so far, in lesson order. */
   readonly passed: string[] = [];
   /** Stages in a row that passed no key. */
@@ -273,13 +290,34 @@ export class PlacementCheck {
   }
 
   /**
-   * The current stage: its group, and the words from the keys passed so far and the group. The first
+   * The current stage: its new keys, and the words from the keys passed so far and the new ones. The first
    * group's keys (every new player's, the words cannot do without them) stay in the words even when one failed.
    */
   get current(): PlacementStage {
-    const group = this.groups[Math.min(this.stage, this.groups.length - 1)];
-    const before = new Set([...this.groups[0], ...this.passed].filter((k) => !group.includes(k)));
-    return { group, keys: [...before, ...group] };
+    const fresh = this.groups.slice(this.at, this.at + this.span).flat();
+    const before = new Set([...this.groups[0], ...this.passed].filter((k) => !fresh.includes(k)));
+    return { fresh, keys: [...before, ...fresh] };
+  }
+
+  /**
+   * The next target from the stage's words: of a few tries the one with the most contrast pairs (near
+   * on one finger counts double). A stage of more groups also looks for the presses its new keys still
+   * need and weighs them by the length, or its rare keys would eat up the time.
+   */
+  nextTarget(source: Pick<WordSource, 'next' | 'refocus'>, words: number, min: number): string {
+    const { fresh } = this.current, more = this.span > 1;
+    const own = this.presses.slice(this.stageFrom);
+    const left = more ? fresh.map((key) => ({ key, n: pressesLeft(own, key, this.layout) })).filter((x) => x.n) : [];
+    source.refocus(left.length ? left.map((x) => x.key) : fresh);
+    const score = (w: string) => {
+      const { near, far } = contrastPairs(LAYOUTS[this.layout], w);
+      if (!more) return 2 * near + far;
+      const typed = [...w].flatMap((ch) => lessonKeysOf(this.layout, ch));
+      const need = left.reduce((s, { key, n }) => s + Math.min(n, typed.filter((k) => k === key).length), 0);
+      return (NEED_WEIGHT * need + 2 * near + far) / w.length;
+    };
+    const tries = Array.from({ length: more ? TRIES_MORE : TRIES }, () => source.next(new Set(), undefined, words, min));
+    return tries.map((w) => ({ w, s: score(w) })).reduce((a, b) => (b.s > a.s ? b : a)).w;
   }
 
   press(p: PlacementPress): void {
@@ -291,20 +329,21 @@ export class PlacementCheck {
     if (this.end) return false;
     this.targets++;
     const own = this.presses.slice(this.stageFrom);
-    const { group } = this.current;
-    const enough = group.every((k) => pressesOf(own, k, this.layout).length >= STAGE_FOCUS_PRESSES);
-    if (this.targets < STAGE_TARGETS && (own.length < STAGE_PRESSES || !enough)) return true;
+    const { fresh } = this.current;
+    const enough = fresh.every((k) => !pressesLeft(own, k, this.layout));
+    if (this.targets < STAGE_TARGETS[this.span - 1] && (own.length < STAGE_PRESSES || !enough)) return true;
     this.signal = touchSignal(this.presses, this.layout);
     if (!this.signal.pass) this.end = 'signal';
     else {
-      const won = group.filter((k) => keyPasses(own, k, this.layout, this.difficulty));
+      const won = fresh.filter((k) => keyPasses(own, k, this.layout, this.difficulty));
       this.passed.push(...won);
       this.misses = won.length ? 0 : this.misses + 1;
-      this.stage++;
+      this.at += this.span;
+      this.span = won.length === fresh.length ? Math.min(STAGE_TARGETS.length, this.span + 1) : 1;
       this.stageFrom = this.presses.length;
       this.targets = 0;
       if (this.misses >= STAGE_MISSES) this.end = 'misses';
-      else if (this.stage >= this.groups.length) this.end = 'all';
+      else if (this.at >= this.groups.length) this.end = 'all';
     }
     return !this.end;
   }
@@ -325,9 +364,9 @@ export class PlacementCheck {
     return [...this.passed];
   }
 
-  /** Share of the stages done, for the progress bar. */
+  /** Share of the groups done, for the progress bar. */
   get progress(): number {
-    return this.end ? 1 : this.stage / this.groups.length;
+    return this.end ? 1 : this.at / this.groups.length;
   }
 }
 

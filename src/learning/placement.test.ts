@@ -1,10 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../engine/rng';
-import { LAYOUTS, homeKey } from '../keyboard/layouts';
+import { LAYOUTS, LAYOUT_IDS, homeKey } from '../keyboard/layouts';
 import type { LayoutId } from '../storage/schema';
-import { SHIFT_L, SHIFT_R, lessonGroups, lessonOrder, reactionLimit } from './lessons';
+import { WordSource } from '../words/words';
+import { SHIFT_L, SHIFT_R, lessonGroups, lessonOrder, median, reactionLimit } from './lessons';
 import {
-  PlacementCheck, type PlacementPress, STAGE_MISSES, contrastGroup, contrastPairs, intervals, keyPasses, keySpot, offersPlacement, placementDifficulty,
+  PLACEMENT_SECONDS, PlacementCheck, type PlacementPress, STAGE_MISSES, contrastGroup, contrastPairs, intervals, keyPasses, keySpot, offersPlacement, placementDifficulty,
   placementGroups, spearman, strongWeak, touchSignal,
 } from './placement';
 
@@ -15,10 +17,46 @@ describe('placement stages', () => {
   it('follow the lesson groups, the words from the first group, the passed keys and the stage', () => {
     expect(placementGroups(SK, false)).toEqual(lessonGroups(SK));
     const check = new PlacementCheck(SK, false, 3);
-    expect(check.current).toEqual({ group: ['f', 'j', ' '], keys: ['f', 'j', ' '] });
-    check.stage = 2;
+    expect(check.current).toEqual({ fresh: ['f', 'j', ' '], keys: ['f', 'j', ' '] });
+    check.at = 2;
     check.passed.push('f', 'j', ' ', 'k');
-    expect(check.current).toEqual({ group: ['s', 'l'], keys: ['f', 'j', ' ', 'k', 's', 'l'] });
+    expect(check.current).toEqual({ fresh: ['s', 'l'], keys: ['f', 'j', ' ', 'k', 's', 'l'] });
+  });
+
+  /** Types a target with this many right presses of each key, after one wrong press of each `slip`. */
+  const type = (check: PlacementCheck, n: number, keys: string[], slip: string[] = []) => {
+    for (const ch of slip) check.press({ ch, ok: false, rt: 400, at: 0, target: 1, pos: 1 });
+    for (const ch of keys) for (let i = 0; i < n; i++) check.press({ ch, ok: true, rt: 400, at: 0, target: 1, pos: 1 });
+    check.targetDone();
+  };
+
+  it('take one, two and three groups while every new key passes, one again after a failed key', () => {
+    const check = new PlacementCheck(SK, false, 3);
+    type(check, 10, ['f', 'j', ' ']);
+    expect(check.current.fresh).toEqual(['d', 'k', 's', 'l']);
+    type(check, 10, check.current.fresh);
+    expect(check.current.fresh).toEqual(['a', 'ô', 'g', 'h', 'e', 'i']);
+    type(check, 10, check.current.fresh, ['a', 'a']);
+    expect(check.passed).not.toContain('a');
+    expect(check.current.fresh).toEqual(['r', 'u']);
+    // Six keys at most, wherever the three groups start.
+    for (const id of LAYOUT_IDS) {
+      const groups = placementGroups(id, false);
+      groups.slice(3).forEach((_, i) => expect(groups.slice(i + 3, i + 6).flat().length).toBeLessThanOrEqual(6));
+    }
+  });
+
+  it('give a key with one slip up to ten presses before the verdict, one with two slips none', () => {
+    const check = new PlacementCheck(SK, false, 3);
+    type(check, 8, ['f', 'j', ' '], ['f']);
+    expect(check.at).toBe(0);
+    type(check, 1, ['f']);
+    expect(check.at).toBe(1);
+    expect(check.passed).toEqual(['f', 'j', ' ']);
+    const two = new PlacementCheck(SK, false, 3);
+    type(two, 8, ['f', 'j', ' '], ['f', 'f']);
+    expect(two.at).toBe(1);
+    expect(two.passed).toEqual(['j', ' ']);
   });
 
   it('leave the diacritics out when the parent turned them off', () => {
@@ -93,9 +131,9 @@ function typeCheck(model: Model, tempo: number, seed: number, upTo = Infinity, w
   const rng = new Rng(seed);
   const check = new PlacementCheck(SK, false, 3);
   let at = 0, target = 0;
-  while (!check.end && check.stage < upTo) {
+  while (!check.end && check.at < upTo) {
     const keys = check.current.keys.filter((k) => k !== ' ').map(charOf);
-    const focus = check.current.group.filter((k) => k !== ' ').map(charOf);
+    const focus = check.current.fresh.filter((k) => k !== ' ').map(charOf);
     const word = () => Array.from({ length: rng.int(3, 6) }, (_, i) => (focus.length && (i === 1 || i === 3) ? rng.pick(focus) : rng.pick(keys))).join('');
     const text = [word(), word(), word()].join(' ');
     target++;
@@ -150,6 +188,51 @@ describe('touch-typing signal', () => {
   });
 });
 
+describe('simulated typists on Slovak words', () => {
+  const dict = (JSON.parse(readFileSync('public/words/sk.json', 'utf8')) as { words: string[] }).words;
+
+  /** The whole check in its real words and time, at about `perMin` presses a minute, each right with the chance `accuracy`. */
+  function simulate(model: Model, perMin: number, accuracy: number, seed: number): PlacementCheck {
+    const rng = new Rng(seed);
+    const check = new PlacementCheck(SK, false, 3);
+    const pace = 60000 / perMin, usual = model === pecker ? 440 : 260;
+    let source!: WordSource;
+    for (let at = 0, target = 1, from = -1; !check.end; target++) {
+      if (from !== check.at) {
+        from = check.at;
+        const { fresh, keys } = check.current;
+        source = new WordSource(dict, { keys, focus: fresh, len: [2, 6], noDiacritics: false, layout: lay, lang: 'sk', seed: rng.int(1, 1e9) });
+      }
+      const text = [...check.nextTarget(source, 3, 2)];
+      text.forEach((ch, pos) => {
+        const prev = text[pos - 1];
+        const share = pos && prev !== ch && keySpot(lay, prev) && keySpot(lay, ch) ? model(prev, ch) / usual : 1;
+        for (let ok = false; !ok;) {
+          ok = rng.next() < accuracy;
+          const rt = share * pace * noise(rng);
+          at += rt;
+          check.press({ ch, ok, rt, at, target, pos });
+        }
+      });
+      if (check.targetDone() && at >= PLACEMENT_SECONDS * 1000) check.stop();
+    }
+    return check;
+  }
+  const opened = (n: number, model: Model, perMin: number, accuracy: number) =>
+    Array.from({ length: n }, (_, i) => simulate(model, perMin, accuracy, i + 1).keys.length);
+
+  it('opens most of the keyboard to a good typist', () => {
+    expect(Math.min(...opened(2, toucher, 300, 1))).toBeGreaterThanOrEqual(50);
+    expect(median(opened(3, toucher, 180, 0.97))).toBeGreaterThanOrEqual(30);
+  });
+
+  it('opens a two-finger beginner no more than the first keys, a fast two-finger typist none', () => {
+    // Three keys were the median with one group a stage too.
+    expect(median(opened(41, pecker, 45, 0.9))).toBeLessThanOrEqual(3);
+    for (const seed of [1, 2, 3]) expect(simulate(pecker, 200, 0.98, seed).end).toBe('signal');
+  });
+});
+
 describe('stages and results', () => {
   const press = (ch: string, ok: boolean, rt: number, pos = 1): PlacementPress => ({ ch, ok, rt, at: 0, target: 1, pos });
 
@@ -172,14 +255,15 @@ describe('stages and results', () => {
     expect(check.end).toBe('all');
     expect(check.keys).toEqual(lessonOrder(SK).filter((k) => k !== 'd'));
     expect(check.current.keys).not.toContain('d');
-    const after = check.presses.slice(check.presses.findIndex((x) => x.ch === 's'));
+    const after = check.presses.slice(check.presses.findIndex((x) => x.ch === 'a'));
     expect(after.some((x) => x.ch === 'd')).toBe(false);
   });
 
   it(`ends after ${STAGE_MISSES} stages in a row without a passed key`, () => {
     const check = typeCheck(toucher, 1, 1, Infinity, new Set(lessonOrder(SK).slice(3)));
     expect(check.end).toBe('misses');
-    expect(check.stage).toBe(1 + STAGE_MISSES);
+    // The first group passed, so the first of the stages without a pass took two groups.
+    expect(check.at).toBe(2 + STAGE_MISSES);
     expect(check.keys).toEqual([]);
   });
 

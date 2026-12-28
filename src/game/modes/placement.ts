@@ -2,8 +2,7 @@ import { app } from '../../app/app';
 import { fast } from '../../app/fast';
 import { fontFamily, type G, wordBox } from '../../gfx/draw';
 import { t } from '../../i18n/i18n';
-import { LAYOUTS } from '../../keyboard/layouts';
-import { PLACEMENT_SECONDS, PlacementCheck, contrastPairs } from '../../learning/placement';
+import { PLACEMENT_SECONDS, PlacementCheck } from '../../learning/placement';
 import type { WordSource } from '../../words/words';
 import { copyTarget } from '../levels';
 import { type Drift, Mode } from '../mode';
@@ -12,8 +11,6 @@ import { wordSource } from '../runtime/options';
 import type { Target } from '../typing';
 import { PANEL_Y, SIZE, copyPanel, text } from './copy-loop';
 
-/** Targets tried for each one shown: the one with the most contrast pairs (near on one finger counts double) is typed. */
-const CANDIDATES = 5;
 /** Seconds the end line shows before the check ends. */
 const END_TIME = 1.5;
 const ACCENT = '#2fa596';
@@ -32,7 +29,8 @@ export class PlacementMode extends Mode {
   readonly phraseMin: number;
   readonly check: PlacementCheck;
   private source: WordSource;
-  private sourceStage = 0;
+  /** The check's place in the order the source was made for. */
+  private sourceAt = 0;
   private current: Target | null = null;
   private endT: number | null = null;
 
@@ -57,19 +55,13 @@ export class PlacementMode extends Mode {
   /** The words of the current stage. */
   private stageSource(): WordSource {
     const p = app.profile!, stage = this.check.current;
-    this.sourceStage = this.check.stage;
-    return wordSource(p, p.settings.wordLang, undefined, stage.keys, stage.group);
+    this.sourceAt = this.check.at;
+    return wordSource(p, p.settings.wordLang, undefined, stage.keys, stage.fresh);
   }
 
   private next(): void {
-    if (this.sourceStage !== this.check.stage) this.source = this.stageSource();
-    const lay = LAYOUTS[app.profile!.layout];
-    const score = (w: string) => {
-      const n = contrastPairs(lay, w);
-      return 2 * n.near + n.far;
-    };
-    const tries = Array.from({ length: CANDIDATES }, () => this.source.next(new Set(), undefined, this.phraseWords, this.phraseMin));
-    this.current = this.L.core.add(tries.reduce((a, b) => (score(b) > score(a) ? b : a)), {});
+    if (this.sourceAt !== this.check.at) this.source = this.stageSource();
+    this.current = this.L.core.add(this.check.nextTarget(this.source, this.phraseWords, this.phraseMin), {});
   }
 
   onKey(expected: string, ok: boolean, rt: number, at: number): void {

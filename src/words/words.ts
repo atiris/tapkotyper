@@ -326,6 +326,12 @@ export class WordSource {
     return group.join('');
   }
 
+  /** Puts other keys in focus, from the next target on. */
+  refocus(keys: string[]): void {
+    this.focus.clear();
+    for (const k of keys) this.focus.add(k);
+  }
+
   /** The key is one of the source's keys. */
   knows(key: string): boolean {
     return this.keys.has(key);

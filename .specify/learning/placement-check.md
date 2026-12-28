@@ -33,15 +33,17 @@
   finger guide are hidden (they would show where the keys are), no key cards come before it,
   only the get-ready card: type the words calmly with all ten fingers; the check finds the keys
   you know and may open some without their story introductions; no hurry, slow typing is fine.
-- Stages follow the lesson groups: stage n has words of the keys passed so far and group n, with
-  group n in focus; diacritics, capitals and digits come when their groups come (no
+- Stages follow the lesson groups: a stage has words of the keys passed so far and its new
+  groups, with the new keys in focus; diacritics, capitals and digits come when their groups come (no
   diacritics when the parent turned them off). A stage takes at least 25 presses and 6 presses
   of each new key, at most 8 targets. While every new key passes, a stage takes two, then three groups at
-  once, so a good typist gets through the order in the time; a failed key brings back one group a stage.
+  once (at most 11 and 14 targets), so a good typist gets through most of the order in the time; a
+  failed key brings back one group a stage. A stage of more groups picks the words that hold the
+  new keys still short of presses.
 - **Each new key is judged on its own** presses in its stage: it passes with at least 89 % right
   (the ready rule) and the median reaction of its right presses within the difficulty's limit
   (the first key of a target is reading time and does not count). Errors on older keys do not
-  judge the new ones. One slip alone does not fail a key: it gets a few more presses first. A key that fails stays out of the later stages' words, so it costs the
+  judge the new ones. One slip alone does not fail a key: it gets up to 10 presses first. A key that fails stays out of the later stages' words, so it costs the
   other keys nothing; a failed Shift means no capitals later. The first group's keys (every new
   player's) stay in the words.
 - The check goes on after a failed key. It ends after 3 stages in a row where no new key passed,

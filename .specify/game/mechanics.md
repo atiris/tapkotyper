@@ -3,9 +3,11 @@
 ## What
 - Targets (creatures, rocks, signs) carry a word. Typing its first letter locks onto it,
   further letters fill it in, and completing the word resolves the target peacefully.
-- A wrong letter never unlocks the target or resets progress on the word. Two levels of the egg
-  mountain are the exceptions, each told on its card: a slip in a gust of wind starts its word
-  again, and a slip in the spell ribbon starts its word again and adds a word (see Ribbon).
+- A wrong letter never unlocks the target or resets progress on the word. Some levels that ask
+  for exact typing are the exceptions: there a slip can start the word or the line again, or
+  bring other words (a gust of wind, the last signpost of a crossroads, the spell ribbon, which
+  also adds a word, see Ribbon). The level's card or a line during play says so where the child
+  has to know it; a gust shows it only by its word starting again.
 - Backspace wipes the started word and lets go of it, so the child who started the wrong one
   of several words can start any of them again. It is no mistake and costs nothing.
 - Target speed and count follow difficulty (1-10) and the child's word pace, so the game
@@ -45,7 +47,7 @@
   Pauses and cards do not count, nor waiting over a word: once a word waits and no key came for
   5 seconds, the clock stops until the next key, so a break in typing or words left to fly by
   never fill the minimum (the mode's own scenes without a word count). A calm step lasts a quarter less, a super level a quarter
-  more; a hero's journey lasts twice a regular level of its story, split evenly over its parts. Even 4 minutes is well under the 10-15 minutes a day
+  more; a hero's journey lasts three times a regular level of its story, split evenly over its parts. Even 4 minutes is well under the 10-15 minutes a day
   usually recommended for children and under a typical course lesson (5-10 minutes): a level is one part
   of a session, not the whole of it.
 - A level also asks for a minimum of words: what a slow but practising child types in the
@@ -275,6 +277,9 @@
   background band drift slowly on its own; with reduced motion nothing drifts. In a scene that
   moves with the character (its near band scrolls as he goes), the middle band never drifts: it moves
   only when he does.
+- Letters already on their way when a slip takes or restarts a word are not new mistakes: one slip costs once.
+- Exact levels (the great swamp, the spells, the wind) ease quietly after repeated failures, as the lullaby
+  and the take-off do: shorter words or sentences, then a milder slip. A child with usual mistakes never meets it.
 
 ## Why
 - A results card that fills the screen hides the game and slows the next try; the child

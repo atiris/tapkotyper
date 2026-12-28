@@ -4,7 +4,8 @@
 - Static single-page app: HTML + CSS + TypeScript, built by Vite, hosted on GitHub Pages
   at the custom domain `https://tapkotyper.com/` (base path `/`); the old `https://atiris.github.io/tapkotyper/` redirects there.
 - Deployed by GitHub Actions on every push to `main` (build + unit tests must pass).
-- No backend, no external runtime services, no third-party scripts.
+- No backend, no external runtime services, no third-party scripts but the anonymous visit counter
+  ([privacy](experience/privacy.md)).
 - Rendering: HTML5 Canvas 2D for game scenes, DOM for menus, overlays and forms. No 3D.
 - Graphics: illustrated sprites, backgrounds and background music are made by the owner in
   Gemini from the prompts in [`../assets-src/PROMPTS.md`](../assets-src/PROMPTS.md). Raw
@@ -144,7 +145,9 @@ for a computer without canvas acceleration): `normal` is 1366 x 768 at device pi
   30 fps (p50 at most 34 ms, p95 at most 80 ms). There the whole frame is the software drawing
   of a full screen, which is why Simple draws a smaller canvas.
 - The main chunk holds only what the start page and the map need; each mode's code is its own
-  chunk, loaded with its first level, and imports only `modes/kit/`, never another world's mode.
+  chunk, loaded with its first level. It shares through `modes/kit/` and does not import another
+  world's mode, apart from the few that reuse such a piece (`egg-spell.ts`, `planet-crystals.ts`,
+  `launch.ts`).
 - `node scripts/perf.mjs --budget` (normal) and `node scripts/perf.mjs --machine slow --low --budget`
   fail over budget. They are slow (one to two minutes per scene), so they are not part of
   `npm test`; they run before a world plan is finished.
@@ -155,7 +158,7 @@ for a computer without canvas acceleration): `normal` is 1366 x 768 at device pi
   asks for word labels through the runtime (`label`), lists its `pictures` (the level opens when
   they are loaded) and may draw in front of the character (`renderFront`, within 640 units of the left
   edge). Shared pieces used by two or more modes live in `src/game/modes/kit/` (approach,
-  catcher, copy row, hero); a mode never imports another world's mode.
+  catcher, copy row, hero); the exceptions are under "Performance budget".
 - **Pictures:** prompts in `assets-src/PROMPTS.md`, raw files in `assets-src/`, `npm run assets`
   makes the web files and the manifest. Background bands are `bg-<world>[ground]-far|mid|near`,
   their ends joined to repeat (`scripts/bg-seam.mjs`); every picture keeps a drawn fallback.

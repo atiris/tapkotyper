@@ -199,7 +199,7 @@ The five built worlds of the first story, part of [the story](story.md); level b
    The scene stands still, and a warm glow round the torch's top sets it off from it. A
    caught flame shrinks on its way and is gone in the torch, which sparkles, as the fire does
    when the torch hands it over.
-   2 the overgrown path (a calm step, waiting words): bushes and branches (four kinds in random
+   2 the overgrown path (a calm step, waiting words): bushes and branches (three kinds in random
    order, some mirrored) stand on the path one after another; the nearest has its spell, one
    word, above it, and the view glides as the character walks to it. Typed without a slip, the bush
    shrinks away. A slip turns the word red, it fades, two more bushes grow on the path ahead and
@@ -233,8 +233,7 @@ The five built worlds of the first story, part of [the story](story.md); level b
    bushes it glides down into them (as too low), past them it drops and lands hard (it still
    flew). Once a flight ends in the bushes or with a hard landing, the next dragon is up while the
    last one walks on slowly to its seat; the words are the new dragon's. End: how many of
-   the dragons learned to fly; the stars count them too (all of them 3, at least half 2, else 1,
-   never more than the accuracy gives). Its pit is smaller than the others and the seated
+   the dragons learned to fly. Its pit is smaller than the others and the seated
    dragons are glad now and then (a little hop).
    4 the lullaby (copy twist): evening; the dragons circle slowly above the burning pit, seen a
    little from above: a dragon in front is a bit bigger and flies over the ones behind, each on its

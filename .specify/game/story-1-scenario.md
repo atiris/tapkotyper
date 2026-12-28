@@ -40,7 +40,7 @@ raketu a jemný lúč odsúva meteority z cesty.
 4. **Privolanie lode** - druhá planéta je preskúmaná a postavička si loď privolá inštrukciami, ktoré
    jej píše. Prijatý príkaz ju privedie bližšie, neprijatý ju vychýli.
 5. **Posledný úsek** - posledná časť cesty, planéta drakov je už na dohľad. Veľké asteroidy sa
-   rozpadajú na menšie kamene, dva z nich majú štít.
+   rozpadajú na menšie kamene, dva až štyri z nich majú štít.
 
 Koniec sveta: riadiaca veža planéty drakov dá povolenie na pristátie... a raketa pristane
 rovno v močiari.
@@ -66,16 +66,16 @@ veľké svetlé kryštály a malé zúbkované oranžové oblaky. Kryštály sú
    zmizne, posledný treba napísať bez chyby. Na konci cesty sa postavička teší.
 4. **Kúzla pre kryštály života** - postavička našla tri kryštály života, ako vykúkajú z kopčeka,
    ale spia a sem tam sa niektorý zatrasie. Prebudí ich tromi kúzlami: každé kúzlo je dlhší
-   text, ktorý vydrží tri chyby (na paneli rastú tri hríbiky a pri každej chybe jeden zmizne);
-   pri štvrtej sa kúzlo pokazí a príde iné. Každé podarené kúzlo rozžiari ďalší kryštál so
+   text, ktorý vydrží dve chyby (na paneli rastú tri hríbiky a pri každej chybe jeden zmizne);
+   pri tretej sa kúzlo pokazí a príde iné. Každé podarené kúzlo rozžiari ďalší kryštál so
    zvolaním (Jupí, Zipp, Juchú). Keď svietia všetky tri, postavička si ich vezme.
 5. **Veľký močiar a monolit** - kryštály treba doniesť k **monolitu**, kamennému
    podstavcu, kde majú svoje miesto. Cesta vedie cez veľký močiar s krehkými kameňmi: z
    pevného kameňa postavička skáče tri kamene a štvrtým skokom dosiahne ďalší pevný. Keď sa
    pomýli, kameň pod ňou praskne a postavička ustupuje späť kameň po kameni, kým nie je na pevnom.
-   Na konci cestu zatarasí balvan, ktorý rozbije presnými slovami. Potom sa samé objavia
-   kamene na breh, kde sa zdvihne monolit a nad ním jemné svetlo. Postavička naň položí
-   kryštály života, tie sa nad ním vznášajú a žiaria, a planéta zase kvitne.
+   Dvakrát namiesto pevného kameňa pláva brvno, ktoré postavička slovami odtlačí preč. Na konci
+   vystúpi na breh a dlhšia veta napísaná bez chyby prebudí monolit vedľa nej. Kryštály života naň
+   priletia, vznášajú sa nad ním a žiaria, a planéta zase kvitne.
 
 Koniec sveta: kryštály života postavičke ako poďakovanie darujú Silu (jemne pohybuje vecami,
 len písaním) a dráčiky v susednom údolí potrebujú pomoc.
@@ -108,7 +108,7 @@ tréningu nevedia zaspať, ráno odlietajú na lúku kryštálov.
    slová s medzerou. Keď zmizne posledný krík,
    dráčiky sa tešia a postavička k nim dôjde.
 3. **Lietanie** - dráčiky sa učia lietať: jeden po druhom štartujú pri postavičke, v strede stoja
-   vždy tri kríky a pristáť majú pri ohnisku, ktoré stojí celkom vpravo (dráčiky sedia mimo jeho
+   vždy dva kríky a pristáť majú pri ohnisku, ktoré stojí celkom vpravo (dráčiky sedia mimo jeho
    ohňa). Slová prichádzajú v bubline hore; keď dieťa píše plynulo, dráčik letí vysoko
    ponad kríky. Keď rýchlosť klesne, pristane v kríkoch ("Júj, to šteklí!", "Šteklivé!",
    "Prásk!", "Kríčky!"), vylezie a k ohnisku dôjde pešo. Pri druhej chybe počas letu dráčik
@@ -141,7 +141,7 @@ svieti... je to dračie vajíčko! Dráčiky ho tu nechali. Teraz ho opatruješ 
 
 Plamene v údolí, v ktorých sa dráčik zrodil, sú príliš slabé, aby ho prebudili. Postavička nesie
 vajíčko na chrbte hore na **Horu prebudenia** do **ohniska drakov** na vrchole a zobudí dráčika
-dlhým kúzlom. Vajíčko jej vykúka ponad pravé plece, vždy aspoň tretinou, nech má oblečené
+dlhým kúzlom. Vajíčko jej vykúka spoza ľavého boku, vždy aspoň tretinou, nech má oblečené
 čokoľvek (aj krídla či raketový batoh); občas a pri príbehových chvíľach (poryv, mláka,
 zakopnutie) sa vysunie vyššie, zakolíše sa a znova sa schová. Slová nie sú nikdy na vajíčku ani
 na postavičke. Všetkých päť úrovní má to isté pozadie: skalnaté štíty s bledými kryštálmi, nízke
@@ -173,17 +173,18 @@ prebudenia."
    cesta ("Fuj, blato až po kolená."). Na rázcestí s aspoň tromi smerovníkmi má najlepšia cesta
    (teleport, lanovka alebo rýchla cesta) hodiny; keď dobehnú, smerovník zmizne aj s
    rozpísaným slovom, bez chyby ("Škoda, tá cesta sa zavrela."). Na konci postavička vidí vrchol.
-4. **Balvany** - "Tesne pod vrcholom sa po chodníku valia balvany. Napíš slovo na balvane a
-   preskočíš ho." Okrúhle balvany sa kotúľajú sprava, od tretiny úrovne asi každý tretí hod sú
-   dva naraz. Napísaný balvan sa kotúľa ďalej a postavička ho preskočí; nenapísaný preskočí neskoro,
-   zakopne ("Hups!", "Jejda!", "Uf!"), na chvíľu si sadne a vstane, a cesta sa trochu predĺži
-   (prvýkrát: "Chvíľka zaváhania a cesta na vrchol sa predĺžila."). Na konci je vrchol na dohľad.
+4. **Balvany** - "Tesne pod vrcholom sa po chodníku valia balvany. Napíš slovo nad balvanom a
+   spadne z chodníka skôr, ako sa k tebe priblíži." Okrúhle balvany sa kotúľajú sprava, od tretiny
+   úrovne asi každý tretí hod sú dva naraz. Napísaný balvan zíde z chodníka a spadne; nenapísaný sa
+   od postavičky odrazí, ona sa zakolíše s malým poskočením ("Hups!", "Jejda!", "Uf!") a cesta sa
+   trochu predĺži (prvýkrát: "Chvíľka zaváhania a cesta na vrchol sa predĺžila."). Na konci je
+   vrchol na dohľad.
 5. **Kúzlo prebudenia** (super úroveň, prvý pás) - "Si na vrchole. Polož vajíčko do ohniska
-   drakov a prednes kúzlo prebudenia. Je dlhé a musí byť presné: pri chybe zmizne aj posledné
-   napísané slovo." Postavička zloží vajíčko z chrbta do ohniska (kruh starých vyrezávaných kameňov so
+   drakov a prednes kúzlo prebudenia. Je dlhé a musí byť presné: pri chybe sa v kúzle objaví nové
+   slovo, ktoré musí chybu napraviť." Postavička zloží vajíčko z chrbta do ohniska (kruh starých vyrezávaných kameňov so
    slabými plamienkami). Hore beží kúzlo ako nekonečný pás, pod ním v kamennom ráme so
-   svietiacimi runami pribúda napísaný text. Pri chybe zmizne rozpísané aj posledné napísané
-   slovo a pás sa vráti ("Kúzlo sa preruší, napíš posledné slová znova."). Každá napísaná veta
+   svietiacimi runami pribúda napísaný text. Pri chybe sa rozpísané slovo začne odznova a
+   hneď za ním pribudne jedno slovo ("Chybička! Do kúzla pribudlo slovo."), napísané sa nestratí. Každá napísaná veta
    oheň zväčší a vajíčko viac žiari, v polovici sa na ňom ukáže prasklina, v troch štvrtinách
    praská. Na konci oheň vzbĺkne, vajíčko sa rozbije a v ohnisku sedí dráčik: "Ahoj! Ďakujem, že
    ma tvoje kúzlo zohrialo!" Postavička sa poteší ("Hurá!").

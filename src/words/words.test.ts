@@ -335,6 +335,19 @@ describe('Czech word list', () => {
   });
 });
 
+describe('rare letters', () => {
+  // A focus on a letter with only a few words would repeat them over and over.
+  it.each([
+    ['sk', { ŕ: 12, ĺ: 20, x: 25, w: 8 }],
+    ['cs', { w: 8, x: 20, ď: 20, ť: 20 }],
+  ])('the %s list holds enough words with each', (lang, min) => {
+    const words = (JSON.parse(readFileSync(`public/words/${lang}.json`, 'utf8')) as { words: string[] }).words.map((w) => w.normalize('NFC'));
+    for (const [letter, n] of Object.entries(min)) {
+      expect(words.filter((w) => w === w.toLowerCase() && w.includes(letter)).length, letter).toBeGreaterThanOrEqual(n);
+    }
+  });
+});
+
 describe('the letter or digit being learned comes often', () => {
   const load = (l: string) => (JSON.parse(readFileSync(`public/words/${l}.json`, 'utf8')) as { words: string[] }).words.map((w) => w.normalize('NFC'));
   const lists: [LayoutId, string[]][] = [['sk-qwertz', load('sk')], ['cz-qwertz', load('cs')], ['us-qwerty', load('en')]];

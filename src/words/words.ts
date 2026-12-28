@@ -174,6 +174,10 @@ export function filterWords(words: string[], letters: Set<string>, len: [number,
 const MARK_RATE: Record<string, [number, number]> = {
   '.': [1 / 3, 0.6], ',': [1 / 5, 0.6], '?': [1 / 8, 0.5], '!': [1 / 10, 0.5], ':': [1 / 10, 0.5], '-': [1 / 10, 0.5],
 };
+/** A punctuation mark or a digit: a single word holds it only when asked for (`WordSource.marked`). */
+export function isMarkKey(key: string): boolean {
+  return Object.hasOwn(MARK_RATE, key) || DIGITS.has(key);
+}
 /** Capitals while a Shift is new, and while it is the one being learned. */
 const CAPITAL_START = 1 / 6;
 const CAPITAL_FOCUS = 0.6;
@@ -290,6 +294,32 @@ export class WordSource {
       if (apart.length) target = this.rng.pick(apart);
     }
     return this.remember(target);
+  }
+
+  /**
+   * One target with this punctuation mark or digit (a known key): a group of two or three digits that holds it, or a
+   * short word of at most `maxLen` letters with the mark after it; `,` `:` `-` join two such words once space is known.
+   */
+  marked(key: string, avoidFirst: Set<string>, maxLen: number): string {
+    let target = '';
+    for (let attempt = 0; attempt < 12; attempt++) {
+      target = DIGITS.has(key) ? this.digitsWith(key) : this.wordWith(key, Math.min(maxLen, SHORT_WORD));
+      if (!avoidFirst.has(target[0]) && !this.recent.includes(target)) break;
+    }
+    return this.remember(target);
+  }
+
+  private wordWith(mark: string, maxLen: number): string {
+    const letters = [...this.focus].filter((k) => this.letters.includes(k));
+    const word = () => this.word(maxLen, letters.length ? this.rng.pick(letters) : null, false);
+    if (!this.space || !',:-'.includes(mark)) return word() + mark;
+    return word() + (mark === '-' ? mark : `${mark} `) + word();
+  }
+
+  private digitsWith(digit: string): string {
+    const group = Array.from({ length: this.rng.int(2, 3) }, () => this.rng.pick(this.digits));
+    group[this.rng.int(0, group.length - 1)] = digit;
+    return group.join('');
   }
 
   /** The key is one of the source's keys. */

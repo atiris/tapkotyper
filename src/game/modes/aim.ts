@@ -9,6 +9,7 @@ import { drawCached, drawSprite, fontFamily, type G, roundRect } from '../../gfx
 import { t, tList } from '../../i18n/i18n';
 import { SHIFT_L, SHIFT_R, SPACE, isKeyReady, keysAccuracy, notReadyKeys, recentAccuracy } from '../../learning/lessons';
 import { keyLabel } from '../../ui/keyboard-guide';
+import { DIGITS, isMarkKey } from '../../words/words';
 import { WORLDS } from '../levels';
 import { readTime } from '../pace';
 import type { LevelRuntime } from '../runtime';
@@ -35,6 +36,9 @@ const RUSH = 0.9;
 const FALL_DRIFT = 0.09;
 /** Words picked for one stop; the best fitting one wins. */
 const CANDIDATES = 8;
+/** Words of a throw that carry a mark or a digit while one is trained, and while only such keys are. */
+const MARKED = 2;
+const MARKED_ONLY = 3;
 const PAUSE_AFTER = 1.1;
 /** Speed of the background's middle strip. */
 const SWAY = 2;
@@ -60,12 +64,12 @@ export function throwLengths([lo, hi]: [number, number], n = RINGS + 1): number[
 
 /**
  * The word for a stop: never of the weak keys alone while another one is there, then the
- * closest to the length asked (its longest word), then the richest in the weak keys (the first one on a tie).
+ * closest to the length asked (its longest word, marks not counted), then the richest in the weak keys (the first one on a tie).
  */
 export function pickWord(words: string[], keys: string[], len: number): string {
   const mixed = words.filter((w) => weakCount(w, keys) < [...w].length);
   const pool = mixed.length ? mixed : words;
-  const off = (w: string) => Math.abs(Math.max(...w.split(' ').map((part) => part.length)) - len);
+  const off = (w: string) => Math.abs(Math.max(...w.split(/[^\p{L}\p{N}']+/u).map((part) => part.length)) - len);
   const near = Math.min(...pool.map(off));
   return pool.filter((w) => off(w) === near).reduce((best, w) => (weakCount(w, keys) > weakCount(best, keys) ? w : best));
 }
@@ -75,6 +79,8 @@ interface Stop {
   /** Where along the path it stands. */
   s: number;
   len: number;
+  /** The punctuation mark or digit its word carries. */
+  mark: string | null;
   tg: Target | null;
   /** Its word is typed: the projectile hurries there. */
   typed: boolean;
@@ -418,10 +424,21 @@ export class AimMode extends HeroMode {
     return true;
   }
 
+  /** Candidates for a word without a mark: no digit group while a digit is trained, those come only as marked words. */
+  private plainWords(len: number): string[] {
+    const words = Array.from({ length: CANDIDATES }, () => this.L.word(len));
+    if (!this.aimed.some((k) => DIGITS.has(k))) return words;
+    const plain = words.filter((w) => !/\d/.test(w));
+    return plain.length ? plain : words;
+  }
+
   private throw(): void {
+    const marks = this.aimed.filter(isMarkKey);
+    const count = marks.length === this.aimed.length ? MARKED_ONLY : MARKED;
+    const marked = marks.length ? this.L.rng.shuffle([...Array(RINGS + 1).keys()]).slice(0, count) : [];
     const stops: Stop[] = throwLengths(app.profile!.settings.wordLen).map((len, i) => {
       const s = i < RINGS ? (i + 1) / (RINGS + 1) : 1;
-      return { s, len, tg: null, typed: false, passed: 0, missed: false };
+      return { s, len, mark: marked.includes(i) ? this.L.rng.pick(marks) : null, tg: null, typed: false, passed: 0, missed: false };
     });
     const th = this.pickThing();
     this.throws++;
@@ -434,7 +451,7 @@ export class AimMode extends HeroMode {
     this.flight = f;
     this.throwAt = this.time;
     const len = stops[0].len;
-    f.launch = this.L.core.add(pickWord(Array.from({ length: CANDIDATES }, () => this.L.word(len)), this.aimed, len), {});
+    f.launch = this.L.core.add(pickWord(this.plainWords(len), this.aimed, len), {});
     // The last throw of the base time: the next one would begin after it.
     if (!this.L.staying && !this.lastSaid && this.time < AIM_SECONDS && AIM_SECONDS - this.time < this.throwTime) {
       this.lastSaid = true;
@@ -462,7 +479,8 @@ export class AimMode extends HeroMode {
   /** The next stop gets its word, and the projectile the speed to reach it in the word's travel time. */
   private arm(f: Flight): void {
     const stop = f.stops[f.next];
-    const words = Array.from({ length: CANDIDATES }, () => this.L.word(stop.len));
+    const mark = stop.mark;
+    const words = mark ? Array.from({ length: CANDIDATES }, () => this.L.markedWord(mark, stop.len)) : this.plainWords(stop.len);
     stop.tg = this.L.core.add(pickWord(words, this.aimed, stop.len), {});
     f.letters += stop.tg.word.length;
     f.from = f.s;

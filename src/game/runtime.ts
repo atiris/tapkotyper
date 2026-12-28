@@ -566,6 +566,11 @@ export class LevelRuntime {
     return this.enter?.next() ? w + ENTER : w;
   }
 
+  /** A single target with this punctuation mark or digit (the target range). */
+  markedWord(key: string, maxLen: number): string {
+    return this.words.marked(key, new Set(this.core.active.map((t) => t.word[0].toLowerCase())), maxLen);
+  }
+
   /**
    * Seconds a target takes to reach the player: difficulty, the child's word pace (reading
    * included) and time to read it; a capital gets more, and the pressure valve slows it down.

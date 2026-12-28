@@ -10,8 +10,13 @@ Decisions
 - The launch word stays a plain word. No sentences, no capitals added.
 
 ### Step 1 - Words of a throw
-- [ ] The word source gives a marked single word on request; `aim.ts` asks for it as decided
-- [ ] Unit tests: 10 throws training `.` hold at least 15 of them, the same for `?` and for a digit; letters-only training is unchanged
+- [x] The word source gives a marked single word on request; `aim.ts` asks for it as decided
+- [x] Unit tests: 10 throws training `.` hold at least 15 of them, the same for `?` and for a digit; letters-only training is unchanged
 
 ## Finish
 `npm run test:affected`; one range run in the browser with `.` as the held key: the ring labels fit, nothing overlaps.
+
+## Progress
+- 2026-12-28 Step 1 done: `WordSource.marked` + `LevelRuntime.markedWord`; `aim.ts` marks 2 or 3 random stops of a throw. tsc, unit suite (830) and `e2e/aim.spec.ts` green.
+- Decisions: `,` `:` `-` with space known always join two words (`syr, med`), never stand after one. While a digit is trained, unmarked and launch words drop digit groups. The ten-throws tests use `.`, `?` and `3`.
+- Open: only Finish (full `npm run test:affected`, about 15 min with `play.spec`, and the browser range run with `.` held).

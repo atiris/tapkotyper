@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { t, tList, useDictionaries } from '../../i18n/i18n';
+import { Rng } from '../../engine/rng';
+import { WordSource } from '../../words/words';
 import { TypingCore } from '../typing';
 import type { LevelRuntime } from '../runtime';
 
@@ -17,6 +19,7 @@ vi.mock('../../gfx/assets', async (original) => ({ ...(await original<typeof imp
 
 const sk = JSON.parse(readFileSync('public/i18n/sk.json', 'utf8'));
 useDictionaries('sk', sk);
+const dict: string[] = JSON.parse(readFileSync('public/words/sk.json', 'utf8')).words;
 
 const { AIM_SECONDS, AimMode, FALL_ERRORS, RINGS, pickWord, targetRadius, throwLengths, weakCount } = await import('./aim');
 const { app } = await import('../../app/app');
@@ -26,7 +29,6 @@ const { VH } = await import('../../engine/loop');
 function fakeRuntime(extra: Record<string, unknown> = {}): LevelRuntime {
   const base: Record<string, unknown> = {
     staying: false,
-    ...extra,
     core: new TypingCore(),
     def: { id: 'aim', kind: 'aim', world: 0, index: -1, count: 0, focus: ['k'] },
     vw: 1280,
@@ -39,6 +41,7 @@ function fakeRuntime(extra: Record<string, unknown> = {}): LevelRuntime {
     speak: vi.fn(),
     particles: { emit: () => {} },
     tweens: { add: () => {} },
+    ...extra,
   };
   return new Proxy(base, { get: (o, k) => (k in o ? o[k as string] : () => {}) }) as unknown as LevelRuntime;
 }
@@ -90,6 +93,42 @@ describe('target range', () => {
     expect(throwLengths([2, 6])).toEqual([2, 3, 4, 5, 6]);
     expect(throwLengths([3, 3])).toEqual([3, 3, 3, 4, 4]);
     expect(throwLengths([2, 6])).toHaveLength(RINGS + 1);
+  });
+
+  /** The words of the rings and targets of ten throws in a range training these keys, with a real word source. */
+  function tenThrows(focus: string[]): string[] {
+    const source = new WordSource(dict, { keys: [...'fjdkslaeiruotnh ', ...focus], focus, len: [2, 6], noDiacritics: false, seed: 1 });
+    const L = fakeRuntime({
+      def: { id: 'aim', kind: 'aim', world: 0, index: -1, count: 0, focus },
+      rng: new Rng(2),
+      word: (len: number) => source.next(new Set(), len, 1),
+      markedWord: (key: string, len: number) => source.marked(key, new Set(), len),
+    });
+    const mode = new AimMode(L);
+    mode.start();
+    const words: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      // The launch word stays plain.
+      expect(L.core.focus()!.word).toMatch(/^\p{L}+$/u);
+      typeRing(mode, L);
+      for (let stop = 0; stop <= RINGS; stop++) {
+        run(mode, L, 0.5);
+        words.push(L.core.focus()!.word);
+        typeRing(mode, L);
+      }
+      run(mode, L, 8);
+    }
+    return words;
+  }
+
+  it.each(['.', '?', '3'])('ten throws training %s hold it at least fifteen times', (key) => {
+    expect([...tenThrows([key]).join('')].filter((c) => c === key).length).toBeGreaterThanOrEqual(15);
+  });
+
+  it('a mark stands after a short word, a comma between two, and digits come in groups of two or three', () => {
+    for (const w of tenThrows(['.', 'k'])) expect(w).toMatch(/^\p{L}+$|^\p{L}{1,5}\.$/u);
+    for (const w of tenThrows([','])) expect(w).toMatch(/^\p{L}+( \p{L}+)?$|^\p{L}{1,5}, \p{L}{1,5}$/u);
+    for (const w of tenThrows(['3'])) expect(w).toMatch(/^\p{L}+( \p{L}+)?$|^\d{2,3}$/u);
   });
 
   it('every word in time hits the middle of the target', () => {

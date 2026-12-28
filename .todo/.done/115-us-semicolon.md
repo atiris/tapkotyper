@@ -19,3 +19,6 @@ Progress
 
 ## Finish
 `npm run test:affected`; in the browser a US player with 9 keys mastered gets `g h` after a level.
+
+## Done - 2026-12-28
+Shipped: the US lessons no longer teach `;`, a guard test and a simulated walk over every layout, and fixes for what they found (US `:` asked for in world 3, Czech lessons stopping at `w`). Left out: nothing; the fuller sampling of rare letters stays in plan 118.

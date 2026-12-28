@@ -9,7 +9,7 @@ Decisions
 - Dictation, sentences and drills keep their rules.
 
 ### Step 1 - The generator
-- [ ] Index of pool words per letter, built once per `WordSource`; `pickReal`, the digit group and the stray share as decided
+- [ ] Index of pool words per letter, built once per `WordSource`; `pickReal` (replaces the one-focus-word addition of plan 115), the digit group and the stray share as decided
 - [ ] Unit tests with a fixed seed measuring the numbers above for sk, cs and en over the lesson path; `src/words/words.test.ts` has the pattern
 - [ ] Generating a target stays under 1 ms on average in the test
 

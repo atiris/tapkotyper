@@ -231,7 +231,7 @@ function plannedCount(l: LevelDef): number {
 /** What the child does in a level; the map shows it as the icon of the level's dot. Sticky finger has no level yet, transcribe gets its first in the junkyard. */
 export type Activity = 'chase' | 'catch' | 'clean' | 'crossroads' | 'ribbon' | 'transcribe' | 'sticky';
 
-/** The super level shows its own game's picture too; the map adds its crown. */
+/** The super level shows its own game's picture too. */
 export function activityOf(l: LevelDef): Activity {
   if (l.kind === 'spell' || l.kind === 'junkpile') return 'ribbon';
   if (l.kind === 'code') return 'transcribe';

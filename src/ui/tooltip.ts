@@ -132,7 +132,7 @@ export function tipShown(): boolean {
   return !!machine?.shown;
 }
 
-/** Hides the tooltip at once (a new screen). */
+/** Hides the tooltip at once, a waiting one too (a new screen, a focus set by the game). */
 export function hideTip(): void {
   machine?.close();
 }

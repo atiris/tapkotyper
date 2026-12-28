@@ -41,7 +41,7 @@ export interface RibbonWord {
   text: string;
   /** Its sentence ends with it. */
   last: boolean;
-  /** When it came (the ribbon's clock): it fades in. */
+  /** When it starts to fade in (the ribbon's clock). */
   born: number;
   /** Its width, and its start along the ribbon (pixels), measured when it is drawn; NaN before. */
   w: number;
@@ -128,7 +128,9 @@ export class Ribbon {
   constructor(private L: LevelRuntime, private area: (vw: number) => { x: number; w: number }, private trims = false) {}
 
   word(text: string, last: boolean): RibbonWord {
-    return { text, last, born: this.t, w: NaN, start: NaN, x: NaN };
+    // A word added to a ribbon in sight fades in once the words after it have glided aside; the first ones at once.
+    const inSight = this.words.length > 0 && !Number.isNaN(this.words[0].x);
+    return { text, last, born: this.t + (inSight ? GLIDE_S : 0), w: NaN, start: NaN, x: NaN };
   }
 
   /** The first `n` words as the frame writes them. */
@@ -258,7 +260,7 @@ export class Ribbon {
     this.words.forEach((w, i) => {
       const wx = origin + w.x, now = i === this.at;
       if (wx > box.x + box.w || wx + w.w + space < box.x) return;
-      const shown = this.L.reduceMotion ? 1 : Math.min(1, (this.t - w.born) / APPEAR_S);
+      const shown = this.L.reduceMotion ? 1 : Math.max(0, Math.min(1, (this.t - w.born) / APPEAR_S));
       g.globalAlpha = shown;
       if (now && tg && !this.L.core.letters(tg)) {
         // A hidden word (dictation, memory) shows dots for the letters still to type.

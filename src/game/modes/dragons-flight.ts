@@ -121,7 +121,7 @@ interface Flyer {
 }
 
 /**
- * Valley 3, flying lessons (a word stream with speed): a dragon waits right of Tapko, three bushes
+ * Valley 3, flying lessons (a word stream with speed): a dragon waits right of Tapko, two bushes
  * stand in the middle, the burning pit on the right. Words come one at a time in a bubble high in
  * the middle; the first typed word starts the flight, a slow arc whose height follows the speed.
  * Too low over the bushes it lands in them with a giggle and walks on. A second slip in a flight

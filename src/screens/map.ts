@@ -18,7 +18,7 @@ import { openSurprises, surpriseAsk } from '../game/cards';
 import { TRIGGERS, surpriseAnnounced, surpriseCount, surprisesToldOn, surprisesWonIn } from '../game/own-content';
 import { cornerControls, focusLanguageButton, languageButton, settingsButton } from '../ui/chrome';
 import { offerInstall } from '../ui/install';
-import { tipShown } from '../ui/tooltip';
+import { hideTip, tipShown } from '../ui/tooltip';
 import { firstWord, onTypedWord } from '../ui/typed-word';
 import { parrotVisit } from '../ui/parrot-visit';
 import { rangeVisit } from '../ui/range-visit';
@@ -246,6 +246,8 @@ export function mapScreen(root: HTMLElement, { focus, locked }: { focus?: 'langu
   arrowFocus(root.querySelector('.story-rows')!, '.level-node, .island-art[tabindex]');
   // Enter starts at once; the placement question takes the focus, starting from the beginning first.
   play.focus();
+  // Without its tooltip: it would cover the button below, and Continue names its level only on hover.
+  hideTip();
   placement?.querySelector<HTMLElement>('.btn.primary')?.focus();
   // Back from a language switch: the focus stays on the language.
   if (focus === 'language') focusLanguageButton(root);

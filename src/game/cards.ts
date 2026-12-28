@@ -468,9 +468,11 @@ export function showControlKey(host: HTMLElement, id: ControlKey, lay: Layout, p
         e.stopPropagation();
         return done();
       }
-      if (e.repeat || n >= ck.presses || (!own && [...e.key].length !== 1)) return;
+      if (!own && (e.repeat || n >= ck.presses || [...e.key].length !== 1)) return;
+      // The card's own key never reaches the page, not even repeated or while the card closes: Tab would move the focus.
       e.preventDefault();
       e.stopPropagation();
+      if (e.repeat || n >= ck.presses) return;
       if (marks.children.length >= MARKS_MAX) marks.firstElementChild!.remove();
       marks.append(h('span', { class: `newkey-mark ${own ? 'ok' : 'bad'}` }, icon(own ? 'check' : 'close')));
       if (!own) return audio.sfx('wrong');

@@ -203,7 +203,7 @@ export function grantAccessories(p: Profile): string[] {
   return fresh;
 }
 
-/** The random character opens with this many stars earned in all: a fifth of all stars of the levels and journeys. */
+/** The random character opens with this many stars earned in all: a fifth of all stars of the levels. */
 export const RANDOM_KIND_STARS = Math.round(LEVEL_STARS / 5);
 /** The random choice of the body areas opens step by step up to this share of the practice order's keys mastered. */
 const RANDOM_SLOTS_SHARE = 0.9;

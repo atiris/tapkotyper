@@ -864,7 +864,7 @@
       "Věta musí být bez chyby. Tady je nová."
     ],
     "cradleDone": [
-      "Krystaly života jsou na monolitu. Planeta zase kvete!"
+      "Krystaly jsou na místě. Planeta zase kvete!"
     ],
     "matchStart": [
       "Hvizd roháče odstartoval fotbalový zápas. Za tým louky **chytáš právě ty!** Doufám, že máš ranní trénink za sebou. Kolik střel chytíš, záleží **na rychlosti a hlavně přesnosti tvých prstů**. Dej si pozor hlavně na **závěrečné nájezdy**, při kterých proti tobě vyrazí **víc zvířátek najednou**. **V klidu** to ale určitě zvládneš."
@@ -952,7 +952,7 @@
       "Krystal života rozjasnil planetu, ale **v Údolí draků je** pořád **zhasnutý hřejivý plamen.** Aby se dráčci vrátili do údolí, musíš znovu rozzářit dračí ohniště. **Chyť co nejvíc plamínků** a rozzař ohniště tak, aby znovu přineslo teplo a jas do tohoto údolí. Potom sem určitě přijdou i dráčci."
     ],
     "flamesDone": [
-      "Oheň v ohništi hoří! Dráčci ho uvidí z celého údolí."
+      "Oheň hoří! Dráčci ho uvidí z celého údolí."
     ],
     "thicketStart": [
       "V údolí je už příjemně, ale **dráčci se sem nedostanou**, dokud nebude vyčištěná cesta do údolí. Na každý keř ale existuje kouzlo, které ho nechá rozplynout. **Napiš kouzlo** nad každým keřem **a vyčisti cestičku**, aby se dráčci mohli dostat zpět do údolí."
@@ -964,7 +964,7 @@
       "Jejda, keř se ani nepohnul."
     ],
     "thicketDone": [
-      "Cesta je volná! Na jejím konci vykukují dráčci."
+      "Cesta je volná! Na konci vykukují dráčci."
     ],
     "flightStart": [
       "V jeskyni dráčci létat nepotřebovali, proto se to nikdy neučili. **Na louce** ale **bude** pro ně **létání nezbytné**, aby mohli z údolí vyletět a prozkoumat Planetu draků. Křídla musí zvedat rovnoměrně a hladce. Předveď to dráčkům a **piš pravidelně, plynule a bez chyb.**"
@@ -1075,7 +1075,7 @@
     ],
     "bouldersLonger": "Chvilka zaváhání a cesta na vrchol se prodloužila.",
     "bouldersDone": [
-      "Vrchol je na dohled! Vajíčko, už jsme skoro tam."
+      "Vrchol na dohled! Vajíčko, už jsme skoro tam."
     ],
     "awakeningStart": [
       "**Jsi na vrcholu** Hory probuzení. Polož vajíčko do ohniště draků a přednes kouzlo probuzení. Je dlouhé a musí být přesné: při chybě se ti v kouzle objeví nové slovo, které musí chybu napravit, takže **se soustřeď na přesné psaní** kouzla. Po jeho vyslovení by se mělo ohniště probudit, a když bude dost silné, dráček se probudí. Určitě se už na tebe těší!"
@@ -1116,14 +1116,14 @@
     "junkpileSlip": "Chybička! Přibylo jedno slovo.",
     "junkpileCareful": "Pozor, piš přesně!",
     "junkpileDone": [
-      "Pod hromadou leží malý robot! Pípl, ale nehýbe se."
+      "Malý robot! Pípl, ale nehýbe se."
     ],
     "codeStart": [
       "**Malý robot**, který se našel pod hromadou, pípá, ale **nereaguje.** Na výrobním štítku má ale poznamenaný **program, který ho aktivuje.** Musíš ho správně přepsat pomocí klávesnice na prázdnou obrazovku. Postupuj opatrně, **robot musí být naprogramovaný přesně!** Chybné písmeno se nenapíše, ale do programu při každé chybě přibude slovo, které chybný příkaz opraví."
     ],
     "codeSlip": "Chybička! Do programu přibylo slovo.",
     "codeDone": [
-      "Robot se probudil a postavil se! Těší se, že tě vidí."
+      "Robot vstal! Těší se, že tě vidí."
     ],
     "copyLoopStart": "Tahle úroveň se ještě připravuje. Zatím si tu procvičíš opis: piš slova ze středu, dokud neuplyne čas.",
     "copyLoopSoon": "Připravuje se",
@@ -1143,7 +1143,7 @@
     "crystalsRocketFew": "{n} krystaly\nnabijí raketu na cestu domů!",
     "crystalsRocketMany": "{n} krystalů\nnabije raketu na cestu domů!",
     "swampRocket": [
-      "Raketa! Stojí přesně tam, kde jsme ji nechali.",
+      "Raketa! Stojí tam, kde jsme ji nechali.",
       "Hurá, naše raketa na nás čeká!"
     ],
     "launchCountdown": "Odpočítávání spuštěno.",

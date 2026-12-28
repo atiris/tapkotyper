@@ -282,7 +282,7 @@ abstract class SwampHero extends HeroMode {
 
   /** He stands just before the log: he says he has to wait, and the words that push it come. */
   protected logWords(): void {
-    this.L.say(t('story.swampLog'), 4);
+    this.L.say(t('story.swampLog'), 4, 'story');
     this.logWord();
   }
 
@@ -406,7 +406,7 @@ export class SwampMode extends SwampHero {
 
   private ashore(): void {
     this.happy();
-    this.L.say(pickLine('story.swampDone'), 3);
+    this.L.say(pickLine('story.swampDone'), 3, 'closing');
     this.endT = 0;
   }
 
@@ -686,7 +686,7 @@ export class GreatSwampMode extends SwampHero {
     this.back = CRACK_WAIT;
     if (!this.slipSaid) {
       this.slipSaid = true;
-      this.L.say(t('story.greatSwampSlip'), 3);
+      this.L.say(t('story.greatSwampSlip'), 3, 'story');
     }
   }
 
@@ -729,12 +729,12 @@ export class GreatSwampMode extends SwampHero {
   private rocketReady(): void {
     this.happy();
     this.atRocket = 0;
-    this.L.say(pickLine('story.swampRocket'), ROCKET_END);
+    this.L.say(pickLine('story.swampRocket'), ROCKET_END, 'closing');
     this.L.hooray();
   }
 
   private askSentence(): void {
-    this.L.say(pickLine('story.monolithAsk'), 4);
+    this.L.say(pickLine('story.monolithAsk'), 4, 'story');
     this.newSentence();
   }
 
@@ -747,7 +747,7 @@ export class GreatSwampMode extends SwampHero {
   private sentenceSlip(): void {
     this.L.core.release(this.sentence!, false);
     this.L.core.prune();
-    this.L.say(pickLine('story.monolithSlip'), 3);
+    this.L.say(pickLine('story.monolithSlip'), 3, 'story');
     this.newSentence();
   }
 
@@ -793,7 +793,7 @@ export class GreatSwampMode extends SwampHero {
     const c = this.cradle!;
     const x = c.x - this.scroll, y = this.cradleTop();
     this.happy();
-    this.L.say(pickLine('story.cradleDone'), 3);
+    this.L.say(pickLine('story.cradleDone'), 3, 'closing');
     this.L.hooray({ x, y: y - LIFE_H - 40 });
   }
 

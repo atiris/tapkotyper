@@ -70,7 +70,7 @@ abstract class SlopeStream extends ApproachMode {
   protected longer(words: number, line: string): void {
     if (!lengthen(this.L, this.detour, words) || this.longerSaid) return;
     this.longerSaid = true;
-    this.L.say(t(line), 4);
+    this.L.say(t(line), 4, 'story');
   }
 
   /** A short shout above his head. */
@@ -96,7 +96,7 @@ abstract class SlopeStream extends ApproachMode {
     this.egg.update(dt);
     if (this.endT === null && super.finished) {
       this.endT = 0;
-      this.L.say(pickLine(this.doneLine()), END_TIME);
+      this.L.say(pickLine(this.doneLine()), END_TIME, 'closing');
     } else if (this.endT !== null) this.endT += dt;
   }
 
@@ -637,7 +637,7 @@ export class MudMode extends HeroMode {
       this.egg.poke();
       this.L.setMood('thinking', 1.4);
       this.L.shout(pickLine('story.mudStep'), this.heroSpot().x, this.heroSpot().y);
-      this.L.say(t('story.mudSlow'), 5);
+      this.L.say(t('story.mudSlow'), 5, 'story');
       this.L.sfx('pop');
       this.hardLeft = HARD_ROUNDS;
       this.round();
@@ -695,7 +695,7 @@ export class MudMode extends HeroMode {
     this.endT = 0;
     if (this.mud) this.mud.fade ??= 0;
     this.happy();
-    this.L.say(pickLine('story.mudDone'), END_TIME);
+    this.L.say(pickLine('story.mudDone'), END_TIME, 'closing');
     this.L.tweens.add(0.5, (k) => { this.jump = Math.sin(k * Math.PI) * 0.3; }, ease.linear, () => { this.jump = 0; });
   }
 

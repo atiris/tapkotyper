@@ -152,7 +152,7 @@ export class GearsMode extends ApproachMode {
     this.L.setMood('thinking', 1);
     if (!lengthen(this.L, this.detour, MISS_GEARS) || this.longerSaid) return;
     this.longerSaid = true;
-    this.L.say(t('story.gearsLonger'), 4);
+    this.L.say(t('story.gearsLonger'), 4, 'story');
   }
 
   protected moveComing(m: Mover, dt: number, tg: Target): void {
@@ -223,7 +223,7 @@ export class GearsMode extends ApproachMode {
     this.endT = 0;
     this.shake = SHAKE_S * 2;
     this.L.particles.emit(CRATE_X, CRATE_TOP, 10, 'sparkle', ['#ffe08a', '#ffffff'], 160, 6);
-    this.L.say(pickLine('story.gearsDone'), END_TIME);
+    this.L.say(pickLine('story.gearsDone'), END_TIME, 'closing');
     this.L.tweens.add(0.5, (k) => { this.jump = Math.sin(k * Math.PI) * 0.3; }, ease.linear, () => { this.jump = 0; });
   }
 
@@ -431,7 +431,7 @@ export class TiresMode extends HeroMode {
     this.endT = 0;
     for (const r of this.tires) if (r.tg) this.L.core.release(r.tg, false);
     this.L.core.prune();
-    this.L.say(pickLine('story.tiresDone'), END_TIME + 1);
+    this.L.say(pickLine('story.tiresDone'), END_TIME + 1, 'closing');
     this.puff();
     const from = this.scroll;
     this.L.tweens.add(this.L.reduceMotion ? 0.01 : PILE_FADE_S, (k) => { this.pileFade = k; }, ease.linear, () => {

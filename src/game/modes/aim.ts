@@ -763,7 +763,7 @@ export class AimMode extends HeroMode {
       this.graduated.push(...ready);
       this.shrink = 0.6;
       this.L.hooray();
-      this.L.say(t('aim.ready', { keys: ready.map(keyLabel).join(', ') }), 3);
+      this.L.say(t('aim.ready', { keys: ready.map(keyLabel).join(', ') }), 3, 'story');
       this.targetSays(this.line('aim.lines.shrink'));
     }
   }

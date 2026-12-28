@@ -496,13 +496,13 @@ export class RhythmMode extends HeroMode {
   private hum(dt: number): void {
     if ((this.humIn -= dt) > 0) return;
     this.humIn = humGap();
-    if (!this.recover) this.L.say(pickLine('rhythm.hum'), HUM_S);
+    if (!this.recover) this.L.say(pickLine('rhythm.hum'), HUM_S, 'talk');
   }
 
   /** A line that must be seen now: it replaces whatever the bubble says. */
   private tell(text: string, seconds: number): void {
     this.L.hideBubble();
-    this.L.say(text, seconds);
+    this.L.say(text, seconds, 'story');
   }
 
   /**
@@ -522,7 +522,7 @@ export class RhythmMode extends HeroMode {
       const acc = c.ok + c.wrong ? c.ok / (c.ok + c.wrong) : 1;
       this.held = Math.max(this.held, ph.tempo);
       if (ph.tempo >= this.target && acc >= 0.95 && c.caught / c.due >= 0.9 && !this.L.noPressure) this.reached = true;
-      if (!c.wrong && c.caught === c.due) this.L.say(pickLine('rhythm.phrase'), 2.5);
+      if (!c.wrong && c.caught === c.due) this.L.say(pickLine('rhythm.phrase'), 2.5, 'talk');
     }
   }
 
@@ -550,7 +550,7 @@ export class RhythmMode extends HeroMode {
     if (when === 'catch') return 'pass';
     if (when === 'early' && !this.toldWait) {
       this.toldWait = true;
-      this.L.say(t('rhythm.wait'), 4);
+      this.L.say(t('rhythm.wait'), 4, 'story');
     }
     return 'wrong';
   }

@@ -501,8 +501,7 @@ export class SpellMode extends Mode {
     this.current = null;
     this.fizzle = FIZZLE;
     this.L.sfx('whoosh');
-    this.L.hideBubble();
-    this.L.say(pickLine('story.spellBroken'), 2.5);
+    this.L.say(pickLine('story.spellBroken'), 2.5, 'story');
     const p = this.panel();
     this.L.particles.emit((p.x0 + p.x1) / 2, p.y, 24, 'puff', ['#d8d0e8', '#bfb6d6', '#efeaf7'], 200, 12, 1);
   }

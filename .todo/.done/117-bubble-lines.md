@@ -9,10 +9,21 @@ Decisions
 - A closing line longer than 45 characters is shortened in Slovak and in every other language, so a level's end grows by 4 s at most. Meaning and tone stay, tykanie, no semicolons.
 
 ### Step 1 - Ranks, wait, shorter lines
-- [ ] `say(text, seconds, rank)`; go through all callers (`grep "\.say("` in `src/game`) and mark the story ones; `celebrate` no longer hides a story line
-- [ ] `resultsAfter` counts the closing line in; the modes' own `END_TIME` stay
-- [ ] Shorten the long closing lines (`npm run i18n -- story.` lists them) in all languages
-- [ ] Unit tests of the ranks; an e2e case: three wrong keys show the finger hint; a level's closing line is up until its reading time ends
+- [x] `say(text, seconds, rank)`; go through all callers (`grep "\.say("` in `src/game`) and mark the story ones; `celebrate` no longer hides a story line
+- [x] `resultsAfter` counts the closing line in; the modes' own `END_TIME` stay
+- [x] Shorten the long closing lines (`npm run i18n -- story.` lists them) in all languages
+- [x] Unit tests of the ranks; an e2e case: three wrong keys show the finger hint; a level's closing line is up until its reading time ends
 
 ## Finish
 `npm run test:affected`; play two levels in the browser with `?fast` off and see the closing line whole before the card.
+
+## Done - 2026-12-28
+
+Shipped: line ranks in `src/game/narrator.ts`, the results wait for the closing line, long closing lines shortened in en, sk and cs, `e2e/narrator.spec.ts`. Two levels played without `?fast`: the closing line stayed its reading time before the card.
+
+Decisions
+- A third rank `closing`: shown like `story`, and only it holds the results. Waiting for every story line kept the stay-a-while card back by the 10 s start instruction.
+- A closing line waits behind a story line still being read, so such an end can grow by more than 4 s.
+- `fairy.done` is talk: it never holds the results.
+- The `hideBubble` calls that only made room for a new line are gone (planet-roads, planet-crystals, dragons-flight). Rhythm and aim keep theirs.
+- `spellBroken` is not a closing line and stays long.

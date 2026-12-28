@@ -136,7 +136,7 @@ export class HopMode extends Mode {
     if (this.over(to) > 1) {
       this.L.core.prune();
       to.tg = this.L.core.add(tg.word, {}, false);
-      this.L.say(t('story.hopTooFar'), 2.5);
+      this.L.say(t('story.hopTooFar'), 2.5, 'story');
       return;
     }
     to.tg = null;

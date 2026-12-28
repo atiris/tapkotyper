@@ -864,7 +864,7 @@
       "Veta musí byť bez chyby. Tu je nová."
     ],
     "cradleDone": [
-      "Kryštály života sú na monolite. Planéta zase kvitne!"
+      "Kryštály sú na mieste. Planéta zase kvitne!"
     ],
     "matchStart": [
       "Hvizd roháča odštartoval futbalový zápas. Za tím lúky **chytáš práve ty!** Dúfam, že si si ráno dobre zatrénoval. Koľko striel chytíš, závisí **od rýchlosti a najmä presnosti tvojich prstov**. Daj si pozor najmä na **finálne nájazdy**, pri ktorých proti tebe vyštartuje **viac zvieratiek naraz**. **V pokoji** to však určite zvládneš."
@@ -952,7 +952,7 @@
       "Kryštál života rozjasnil planétu, ale **v Údolí drakov je** stále **zhasnutý hrejivý plameň.** Aby sa dráčiky vrátili do údolia, musíš znova rozžiariť dračie ohnisko. **Chyť čo najviac plamienkov** a rozžiar ohnisko tak, aby znova prinieslo teplo a jas do tohto údolia. Potom sem určite prídu aj dráčiky."
     ],
     "flamesDone": [
-      "Oheň v ohnisku horí! Dráčiky ho uvidia z celého údolia."
+      "Oheň horí! Uvidia ho dráčiky z celého údolia."
     ],
     "thicketStart": [
       "V údolí je už príjemne, ale **dráčiky sa sem nedostanú**, kým nebude vyčistená cesta do údolia. Na každý krík však existuje kúzlo, ktoré ho nechá rozplynúť. **Napíš kúzlo** nad každým kríkom **a vyčisti cestičku**, aby sa dráčiky mohli dostať späť do údolia."
@@ -964,7 +964,7 @@
       "Ups, krík sa ani nepohol."
     ],
     "thicketDone": [
-      "Cesta je voľná! Na jej konci vykúkajú dráčiky."
+      "Cesta je voľná! Na konci vykúkajú dráčiky."
     ],
     "flightStart": [
       "V jaskyni dráčiky lietať nepotrebovali, preto sa to nikdy neučili. **Na lúke** však **bude** pre nich **lietanie nevyhnutné**, aby mohli z údolia vyletieť a preskúmať Planétu drakov. Krídla musia dvíhať rovnomerne a hladko. Predveď to dráčikom a **píš pravidelne, plynulo a bez chýb.**"
@@ -1075,7 +1075,7 @@
     ],
     "bouldersLonger": "Chvíľka zaváhania a cesta na vrchol sa predĺžila.",
     "bouldersDone": [
-      "Vrchol je na dohľad! Vajíčko, už sme skoro tam."
+      "Vrchol na dohľad! Vajíčko, už sme skoro tam."
     ],
     "awakeningStart": [
       "**Si na vrchole** Hory prebudenia. Polož vajíčko do ohniska drakov a prednes kúzlo prebudenia. Je dlhé a musí byť presné: pri chybe sa ti v kúzle objaví nové slovo, ktoré musí chybu napraviť, takže **sa sústreď na presné písanie** kúzla. Po jeho vyslovení by sa malo ohnisko prebudiť, a ak bude dostatočne silné, dráčik sa prebudí. Určite sa už na teba teší!"
@@ -1116,14 +1116,14 @@
     "junkpileSlip": "Chybička! Pribudlo jedno slovo.",
     "junkpileCareful": "Pozor, píš presne!",
     "junkpileDone": [
-      "Pod kopou leží malý robot! Pípol, ale nehýbe sa."
+      "Malý robot! Pípol, ale nehýbe sa."
     ],
     "codeStart": [
       "**Malý robot**, ktorý sa našiel pod kopou, pípa, ale **nereaguje.** Na výrobnom štítku má však poznačený **program, ktorý ho aktivuje.** Musíš ho správne prepísať pomocou klávesnice na prázdnu obrazovku. Postupuj opatrne, **robot musí byť naprogramovaný presne!** Chybné písmeno sa nenapíše, ale do programu vždy pri chybe pribudne slovo, ktoré chybný príkaz opraví."
     ],
     "codeSlip": "Chybička! Do programu pribudlo slovo.",
     "codeDone": [
-      "Robot sa zobudil a postavil sa! Teší sa, že ťa vidí."
+      "Robot vstal! Teší sa, že ťa vidí."
     ],
     "copyLoopStart": "Táto úroveň sa ešte pripravuje. Zatiaľ si tu precvičíš odpis: píš slová zo stredu, kým neuplynie čas.",
     "copyLoopSoon": "Pripravuje sa",

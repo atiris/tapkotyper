@@ -275,7 +275,7 @@ export class CrossroadsMode extends HeroMode {
     if (this.done >= this.L.count) {
       this.endT = 0;
       this.happy();
-      this.L.say(pickLine(this.mountain ? 'story.mountainEnd' : 'story.roadEnd'), 3);
+      this.L.say(pickLine(this.mountain ? 'story.mountainEnd' : 'story.roadEnd'), 3, 'closing');
       return;
     }
     // A crossroads after each leg, while enough of the road is left.
@@ -365,11 +365,9 @@ export class CrossroadsMode extends HeroMode {
     this.L.stretchMin(scale.time);
     this.legLeft = this.road.leg;
     this.extremeAt = this.road.echo ? this.L.rng.int(1, this.road.leg) : -1;
-    // What the path changes matters more than a line still shown.
-    this.L.hideBubble();
     this.L.say(unknown
       ? t('story.path.unknownSaid', { len: t(`story.path.unknown.${unknown.len}`), time: t(`story.path.unknown.${unknown.time}`), diff: t(`story.path.unknown.${unknown.diff}`) })
-      : pickLine(`story.path.${sign.kind}.said`), 3);
+      : pickLine(`story.path.${sign.kind}.said`), 3, 'story');
     // He watches the arrow spin and the sign go, then walks to its place.
     this.busy = true;
     this.L.tweens.add(this.L.reduceMotion ? 0.01 : SPIN + SPIN_HOLD + POST_GONE, () => {}, ease.linear, () => this.walkTo(sign.slot, () => this.nextWord()));
@@ -404,7 +402,7 @@ export class CrossroadsMode extends HeroMode {
       this.L.sfx('whoosh');
       if (!this.signGoneSaid) {
         this.signGoneSaid = true;
-        this.L.say(t('story.signGone'), 2.5);
+        this.L.say(t('story.signGone'), 2.5, 'story');
       }
       return;
     }
@@ -412,7 +410,7 @@ export class CrossroadsMode extends HeroMode {
     this.L.core.restart();
     if (!this.signLastSaid) {
       this.signLastSaid = true;
-      this.L.say(t('story.signLast'), 2.5);
+      this.L.say(t('story.signLast'), 2.5, 'story');
     }
   }
 
@@ -433,7 +431,7 @@ export class CrossroadsMode extends HeroMode {
     this.L.core.release(s.tg, false);
     this.L.core.prune();
     this.L.sfx('whoosh');
-    this.L.say(pickLine('story.roadClosed'), 2.5);
+    this.L.say(pickLine('story.roadClosed'), 2.5, 'story');
   }
 
   update(dt: number): void {

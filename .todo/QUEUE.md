@@ -6,7 +6,6 @@ each in its own clean session. One line per plan in `.todo/`:
 listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line.
 
-- [P1] 117-bubble-lines.md - the promised finger hint and the story's last line are never seen
 - [P1] 118-rare-keys.md - after the lock fixes: the reason diacritics and digits take so long; 119 and 120 build on it
 - [P2] 119-rare-words.md - after 118: more real words with the rarest letters
 - [P2] 120-range-marks.md - after 118: the range trains what the map sends the child for

@@ -712,7 +712,7 @@ export class LullabyMode extends Mode {
     if (this.endT !== null) this.endT += dt;
     else if (this.asleep >= this.planned && this.dragons.every((d) => d.state === 'sleep')) {
       this.endT = 0;
-      this.L.say(pickLine('story.lullabyDone'), END_TIME);
+      this.L.say(pickLine('story.lullabyDone'), END_TIME, 'closing');
     }
   }
 
@@ -1046,7 +1046,7 @@ export class TakeoffMode extends Mode {
     d.t = 0;
     d.returns++;
     L.sfx('whoosh');
-    L.say(pickLine('story.takeoffBack'), 2);
+    L.say(pickLine('story.takeoffBack'), 2, 'talk');
     this.after(BACK + 0.6, () => this.flight());
   }
 
@@ -1058,7 +1058,7 @@ export class TakeoffMode extends Mode {
     d.fromAlt = d.alt;
     d.t = 0;
     L.sfx('cheer');
-    L.say(pickLine('story.takeoffGone'), 2.5);
+    L.say(pickLine('story.takeoffGone'), 2.5, 'talk');
     this.after(GONE, () => this.gone());
   }
 
@@ -1071,10 +1071,9 @@ export class TakeoffMode extends Mode {
     // The next one may be the one just coming: it lands first.
     if (this.done < this.planned) return this.after(this.flyer!.state === 'come' ? ARRIVE + 0.4 : 1, () => this.flight());
     if (this.done >= FLOCK_MAX) L.endMinimum();
-    // Tapko calls after them (over the last one's line), then the egg comes from the fire.
+    // Tapko calls after them, then the egg comes from the fire.
     this.endT = 0;
-    L.hideBubble();
-    L.say(pickLine('story.takeoffBye'), 2);
+    L.say(pickLine('story.takeoffBye'), 2, 'closing');
   }
 
   update(dt: number): void {

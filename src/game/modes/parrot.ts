@@ -158,7 +158,7 @@ export class ParrotMode extends Mode {
     this.pop = 0;
     if (word && this.phase === 2 && !this.told2) {
       this.told2 = true;
-      this.L.say(t('parrot.phase2'), 4);
+      this.L.say(t('parrot.phase2'), 4, 'story');
     }
   }
 

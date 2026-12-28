@@ -192,8 +192,8 @@ export class SpellRibbonMode extends HeroMode {
     this.ribbon.erase(tg.word.slice(0, tg.typed));
     this.grow();
     this.L.sfx('whoosh');
-    if (!this.slips++) this.L.say(t('story.spellSlip'), 3);
-    else if (this.L.rng.int(1, CAREFUL_EVERY) === 1) this.L.say(t('story.spellCareful'), 2.5);
+    if (!this.slips++) this.L.say(t('story.spellSlip'), 3, 'story');
+    else if (this.L.rng.int(1, CAREFUL_EVERY) === 1) this.L.say(t('story.spellCareful'), 2.5, 'talk');
     this.target();
   }
 

@@ -32,6 +32,7 @@ import { type Mode, driftOffset } from './mode';
 import { ENTER_MAX, EnterMarks } from './enter';
 import type { ModeMaker } from './modes';
 import type { FreeTypeMode } from './modes/freetype';
+import type { Narrator, Rank } from './narrator';
 import { PressureValve, childPace, perChar } from './pace';
 import { GAUGE_DAYS, Speed, gaugeTop } from './speed';
 import { Evenness } from './evenness';
@@ -494,9 +495,9 @@ export class LevelRuntime {
       app.profile!.progress.introducedKeys.push(...this.shownKeys);
       saveProfile();
     }
-    if (this.free) this.say(t('freeType.start'), 6);
-    else if (this.opts.stay) this.say(t(this.def.kind === 'aim' ? 'aim.stayStart' : 'level.stayStart'), 6);
-    else if (this.friends.fairy) this.say(pickLine('fairy.start'), 3);
+    if (this.free) this.say(t('freeType.start'), 6, 'story');
+    else if (this.opts.stay) this.say(t(this.def.kind === 'aim' ? 'aim.stayStart' : 'level.stayStart'), 6, 'story');
+    else if (this.friends.fairy) this.say(pickLine('fairy.start'), 3, 'talk');
     this.tapko.el.classList.remove('waiting');
     this.typingReady();
     this.input = new KeyInput(window, this.handlers());
@@ -645,7 +646,7 @@ export class LevelRuntime {
     if (other) {
       this.mismatchShown = true;
       this.kbSettings.flag(other);
-      this.say(t('level.layoutHint', { layout: t(`layouts.${other}`) }), 7);
+      this.say(t('level.layoutHint', { layout: t(`layouts.${other}`) }), 7, 'story');
     }
   }
 
@@ -681,7 +682,7 @@ export class LevelRuntime {
       return this.updateGuide();
     }
     const res = this.core.type(c.ch);
-    if (res.kind === 'ignored') return this.say(t('level.memoryWait'), 2);
+    if (res.kind === 'ignored') return this.say(t('level.memoryWait'), 2, 'story');
     this.pressed++;
     const p = app.profile!;
     this.state.keyAt = this.state.elapsed;
@@ -796,7 +797,7 @@ export class LevelRuntime {
     if (!need || !shiftCode || this.shiftTipShown) return;
     if (shiftCode === (need === SHIFT_L ? 'ShiftLeft' : 'ShiftRight')) return;
     this.shiftTipShown = true;
-    this.say(t('level.shiftOtherHand'), 4);
+    this.say(t('level.shiftOtherHand'), 4, 'story');
   }
 
   private shiftTipShown = false;
@@ -805,7 +806,7 @@ export class LevelRuntime {
     this.wordStreak = 0;
     if (this.wrongStreak.ch === expected) this.wrongStreak.n++;
     else this.wrongStreak = { ch: expected, n: 1 };
-    if (this.wrongStreak.n === 2) this.say(pickLine(this.friends.fairy ? 'fairy.mistake' : 'tapko.mistake'), 2);
+    if (this.wrongStreak.n === 2) this.say(pickLine(this.friends.fairy ? 'fairy.mistake' : 'tapko.mistake'), 2, 'talk');
     if (this.wrongStreak.n === 3) this.showHint(expected);
   }
 
@@ -814,7 +815,7 @@ export class LevelRuntime {
     if (this.wordStreak > 0 && this.wordStreak % 5 === 0 && now - this.lastCheer > 12) {
       this.lastCheer = now;
       const p = app.profile!;
-      this.say(pickLine('tapko.correct_streak', { name: nickname(p) }, p.customMessages), 3);
+      this.say(pickLine('tapko.correct_streak', { name: nickname(p) }, p.customMessages), 3, 'talk');
     }
   }
 
@@ -822,7 +823,7 @@ export class LevelRuntime {
   private showHint(ch: string): void {
     const finger = fingerFor(layout(), ch);
     const fingerName = finger != null ? t(`fingers.${FINGER_KEYS[finger]}`) : '';
-    this.say(pickLine('tapko.hint', { key: keyLabel(ch), finger: fingerName }), 5);
+    this.say(pickLine('tapko.hint', { key: keyLabel(ch), finger: fingerName }), 5, 'story');
   }
 
   /** The guide lights the next key only when the child can see it: a hidden target keeps it secret. */
@@ -865,14 +866,14 @@ export class LevelRuntime {
 
   /**
    * The narrator's line in the bubble; only screen readers hear it, the voice reads the targets alone.
-   * It stays long enough to read (`seconds` is a minimum) and a line still shown is not replaced.
+   * `rank` decides what a line still shown does ({@link Narrator}).
    */
-  say(text: string, seconds = 0): void {
-    this.tapko.say(text, seconds);
+  say(text: string, seconds: number, rank: Rank): void {
+    this.tapko.lines.say(text, seconds, rank);
   }
 
   hideBubble(): void {
-    this.tapko.hideBubble();
+    this.tapko.lines.hide();
   }
 
   setMood(mood: Mood, seconds: number): void {
@@ -1015,7 +1016,7 @@ export class LevelRuntime {
     p.progress.growthSeconds = 0;
     saveProfile();
     this.resume();
-    this.say(t('level.slowerSaid'), 3);
+    this.say(t('level.slowerSaid'), 3, 'story');
   }
 
   resume(): void {
@@ -1082,7 +1083,7 @@ export class LevelRuntime {
     // Free typing and staying a while have no end on their own: the bubble says when a break is due.
     if ((this.free || this.opts.stay) && !this.breakSaid && isBreakDue()) {
       this.breakSaid = true;
-      this.say(pickLine('tapko.break'), 6);
+      this.say(pickLine('tapko.break'), 6, 'story');
     }
     this.tapko.update(dt);
     this.friends.update(dt);
@@ -1272,9 +1273,9 @@ export class LevelRuntime {
     setTimeout(() => { if (!this.disposed) this.opts.onFinish(result); }, this.resultsAfter() * 1000);
   }
 
-  /** Seconds before the results cover the scene: the celebration, longer while a shout is still being read. */
+  /** Seconds before the results cover the scene: the celebration, longer while a shout or the closing line is still being read. */
   private resultsAfter(): number {
-    return Math.max(RESULTS_AFTER, this.callouts.shoutLeft);
+    return Math.max(RESULTS_AFTER, this.callouts.shoutLeft, this.tapko.lines.closingLeft);
   }
 
   private endAt = 0;
@@ -1302,8 +1303,8 @@ export class LevelRuntime {
   private celebrate(): void {
     this.endAt = performance.now();
     // Melody thanks the child; a super-obstacle has said its own line.
-    if (this.friends.fairy && !this.def.isSuper) this.say(pickLine('fairy.done'), RESULTS_AFTER);
-    else this.hideBubble();
+    this.tapko.lines.hideTalk();
+    if (this.friends.fairy && !this.def.isSuper) this.say(pickLine('fairy.done'), RESULTS_AFTER, 'talk');
     // A beaten super-obstacle finishes the world: Tapko cheers, unless the mode's last cheer is still up.
     if (this.def.isSuper && !this.callouts.shouting) this.hooray();
     this.tapko.celebrate();

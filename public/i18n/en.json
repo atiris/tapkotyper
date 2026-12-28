@@ -669,14 +669,14 @@
       "Your friend the **hedgehog** is back from a trip. It did not make it to the match, though it wanted to very much. You want to make it happy, so you play a game just with it. But watch out, **it is a very good player!** Its back carries **several shots at the goal at once!** Can you catch every shot of the hedgehog, the best striker of the Meadow team?"
     ],
     "hedgehogDone": [
-      "All the leaves are back on the hedgehog. Well done!"
+      "The hedgehog has all its leaves. Well done!"
     ],
     "swampStart": [
       "**Welcome** to the Dragons' Planet, where spells are real and crystals power life! But the **last crystal** of life has **gone dark.** The planet may lose its light. Luckily you **have a map**: cross the swamp and the meadow, **find** at least three **crystals of life** and wake them with a spell. When you **carry** them all the way **to the stone monolith**, life on the Dragons' Planet **will be saved.** **Accuracy** still matters more than speed."
     ],
     "swampDone": [
       "I can see the meadow! I can't wait.",
-      "Hooray, the bank! The meadow is right behind it."
+      "Hooray, the bank! The meadow is just behind."
     ],
     "crystalsStart": [
       "For the way off this planet your rocket will need **a few shining crystals.** On this meadow they **really grow**, but they have to be picked. **Rare crystals** full of energy are very fragile, and you must take each one before it cracks in the air. **The word above each** crystal tells you the **spell** you need **to get it.**"
@@ -864,7 +864,7 @@
       "The sentence must have no slip. Here is a new one."
     ],
     "cradleDone": [
-      "The crystals of life are on the monolith. The planet blooms again!"
+      "The crystals are in place. The planet blooms!"
     ],
     "matchStart": [
       "The stag beetle's whistle has started the football match. **You are the goalkeeper for the meadow team!** I hope you trained well this morning. How many shots you catch depends **on the speed and above all the accuracy of your fingers**. Watch out above all for the **final attacks**, when **several animals rush at you at once**. **Stay calm** and you will surely make it."
@@ -952,7 +952,7 @@
       "The crystal of life lit up the planet, but **in the Dragons' Valley** the **warm fire is** still **out.** For the baby dragons to come back to the valley, you must light the dragon fire pit again. **Catch as many little flames as you can** and light the fire pit, so it brings warmth and light back to this valley. Then the baby dragons will surely come too."
     ],
     "flamesDone": [
-      "The fire is burning! The dragons will see it from all over the valley."
+      "The fire burns! All the dragons will see it."
     ],
     "thicketStart": [
       "The valley is cosy again, but **the baby dragons cannot get here** until the path into the valley is cleared. For every bush there is a spell that makes it melt away. **Type the spell** above each bush **and clear the path**, so the baby dragons can come back to the valley."
@@ -964,7 +964,7 @@
       "Oops, the bush did not even move."
     ],
     "thicketDone": [
-      "The path is open! The baby dragons peek out at its end."
+      "The path is open! The baby dragons peek out."
     ],
     "flightStart": [
       "In the cave the baby dragons did not need to fly, so they never learned it. **On the meadow**, though, **flying will be a must** for them, to fly out of the valley and explore the Dragons' Planet. They must lift their wings evenly and smoothly. Show them how and **type steadily, smoothly and without slips.**"
@@ -997,7 +997,7 @@
       "The **baby dragons** have **practised** flying all day, and they are really good at it now. But now they **cannot fall asleep.** A **lullaby will surely help!** You must type every verse of the lullaby exactly, or the baby dragon will not fall asleep. So good night, little dragons."
     ],
     "lullabyDone": [
-      "Shh... all the baby dragons are asleep by the fire."
+      "Shh... the baby dragons sleep by the fire."
     ],
     "takeoffStart": [
       "In the morning the baby dragons want to **fly off** to the Crystal Meadow. It is a long flight over hills and swamps, but they are ready for it. On take-off a baby dragon **must not slip and must flap its wings fast enough**, or it comes back to the fire pit to try again from the start. **Help them take off** on their first big journey."
@@ -1047,7 +1047,7 @@
       "Phew, it doesn't stick any more!"
     ],
     "mudDone": [
-      "The puddles are behind us. Clean paws, let's go on!"
+      "No more puddles. Clean paws, let's go on!"
     ],
     "mountainStart": [
       "Several paths lead to the top of the mountain. Some are short, others are hard. At a crossroads pick **the signpost of the path you would like to take** and type the words on it. But watch out, **the best path** does **not stay there for long**! Will you pick paths of hard words with easy signposts, ones that are tricky only on the sign but have easy words along the way, or ones that get you to the goal sooner? If you change your mind about the path while typing, press **Backspace**."
@@ -1075,7 +1075,7 @@
     ],
     "bouldersLonger": "A moment's hesitation, and the way to the summit got longer.",
     "bouldersDone": [
-      "The summit is in sight! Little egg, we are nearly there."
+      "The top is near! Little egg, almost there."
     ],
     "awakeningStart": [
       "**You are on the summit** of the Mountain of Awakening. Lay the egg into the dragons' hearth and say the spell of awakening. It is long and must be exact: at a slip a new word appears in the spell to make up for it, so **focus on typing** the spell **exactly**. Once it is said, the hearth should wake up, and if it is strong enough, the little dragon will wake up. It surely can't wait to see you!"
@@ -1116,14 +1116,14 @@
     "junkpileSlip": "Oops! One more word was added.",
     "junkpileCareful": "Careful, type exactly!",
     "junkpileDone": [
-      "A little robot lies under the pile! He beeped, but he does not move."
+      "A little robot! He beeped but does not move."
     ],
     "codeStart": [
       "The **little robot** found under the pile beeps, but **does not react.** Its maker's label shows **the program that switches it on.** Copy it correctly with the keyboard onto the empty screen. Go carefully, **the robot must be programmed exactly!** A wrong letter is not written, but at each slip a word is added to the program to fix the wrong command."
     ],
     "codeSlip": "Oops! A word was added to the program.",
     "codeDone": [
-      "The robot woke up and stood up! He is happy to see you."
+      "The robot is up! He is happy to see you."
     ],
     "copyLoopStart": "This level is still being made. For now you practise copying here: type the words in the middle until the time is up.",
     "copyLoopSoon": "Coming soon",
@@ -1135,7 +1135,7 @@
     },
     "bouldersDownLonger": "A moment of doubt, and the way down got a little longer.",
     "bouldersDownDone": [
-      "We are down the mountain! The little dragon is safe.",
+      "We are down! The little dragon is safe.",
       "The boulders are behind us, on we go!"
     ],
     "littleFlightDone": "The little dragon flies!\nNow it can fly like its friends.",

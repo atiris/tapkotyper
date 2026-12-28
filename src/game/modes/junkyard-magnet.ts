@@ -322,7 +322,7 @@ export class MagnetMode extends HeroMode {
       const spot = this.heroSpot();
       this.L.shout(t('story.magnetCentre'), spot.x, spot.y);
     }
-    if (hintAt(this.edgeVisits)) this.L.say(t('story.magnetBack'), 4);
+    if (hintAt(this.edgeVisits)) this.L.say(t('story.magnetBack'), 4, 'story');
   }
 
   /** A fault of the controls calls out by the magnet. */
@@ -381,7 +381,7 @@ export class MagnetMode extends HeroMode {
     this.endT = 0;
     this.pull(true);
     this.happy();
-    this.L.say(pickLine('story.magnetDone'), END_TIME);
+    this.L.say(pickLine('story.magnetDone'), END_TIME, 'closing');
     this.L.tweens.add(this.L.reduceMotion ? 0.01 : FLY_S + STICK_S * 0.5, () => {}, ease.linear, () => {
       this.L.tweens.add(this.L.reduceMotion ? 0.01 : RISE_S, (k) => { this.my = -RISE * k; }, ease.inQuad);
     });

@@ -3,7 +3,7 @@ import { type Mood, renderTapkoInto, tapkoElement } from '../../gfx/tapko';
 import { t } from '../../i18n/i18n';
 import { h } from '../../ui/dom';
 import { TAPKO_FEET, TAPKO_H, TAPKO_X } from '../mode';
-import { sayTime } from '../pace';
+import { Narrator } from '../narrator';
 import { LABEL_GAP, type Rect } from './labels';
 
 /** Tapko on the stage (a DOM picture over the canvas) and the narrator's bubble. */
@@ -13,7 +13,13 @@ export class StageTapko {
   /** Tapko's current mood, for modes that draw him on the canvas. */
   mood: Mood = 'idle';
   private moodTimer = 0;
-  private bubbleTimer = 0;
+  /** What the bubble says; only screen readers hear it, the voice reads the targets alone. */
+  readonly lines = new Narrator((text) => {
+    this.bubble.classList.toggle('hidden', text === null);
+    if (text === null) return;
+    this.bubble.replaceChildren(h('p', {}, text));
+    this.box = null;
+  });
   private px = 0;
   /** The shown bubble's box in stage units and the stage size it was read at: read once, as a read lays out the page. */
   private box: Rect & { at: string } | null = null;
@@ -27,23 +33,6 @@ export class StageTapko {
     // A finished hop takes its class away, so the next one starts by adding it again; the celebration ends the level and keeps its class.
     this.el.addEventListener('animationend', () => this.el.classList.remove('jump'));
     this.bubble = h('div', { class: 'bubble hidden', role: 'status', 'aria-live': 'polite' });
-  }
-
-  /**
-   * The narrator's line in the bubble; only screen readers hear it, the voice reads the targets alone.
-   * It stays long enough to read (`seconds` is a minimum) and a line still shown is not replaced.
-   */
-  say(text: string, seconds: number): void {
-    if (this.bubbleTimer > 0) return;
-    this.bubble.replaceChildren(h('p', {}, text));
-    this.bubble.classList.remove('hidden');
-    this.box = null;
-    this.bubbleTimer = Math.max(seconds, sayTime(text));
-  }
-
-  hideBubble(): void {
-    this.bubble.classList.add('hidden');
-    this.bubbleTimer = 0;
   }
 
   setMood(mood: Mood, seconds: number): void {
@@ -61,7 +50,7 @@ export class StageTapko {
 
   /** A line hidden behind a target waits for a free spot instead of running out. */
   update(dt: number): void {
-    if (this.bubbleTimer > 0 && !this.bubble.classList.contains('covered') && (this.bubbleTimer -= dt) <= 0) this.hideBubble();
+    if (this.lines.speaking && !this.bubble.classList.contains('covered')) this.lines.tick(dt);
     if (this.moodTimer > 0 && (this.moodTimer -= dt) <= 0) this.show('idle');
   }
 

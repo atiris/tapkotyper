@@ -355,7 +355,7 @@ export class MeadowMode extends ApproachMode {
     if (this.L.def.variant !== 'gust') return;
     if (this.gustLeft === null && this.resolved >= this.L.def.count / 2) {
       this.gustLeft = GUST_TIME;
-      this.L.say(t('story.gustStart'), 3);
+      this.L.say(t('story.gustStart'), 3, 'story');
     }
     if (!this.gustLeft) return;
     this.gustLeft = Math.max(0, this.gustLeft - dt);
@@ -668,7 +668,7 @@ export class HedgehogMode extends MeadowMode {
     if (this.endT < 0 && this.spawned >= this.total && L.core.targets.length === 0) {
       this.endT = 0;
       L.sfx('reward');
-      L.say(pickLine('story.hedgehogDone'), 3);
+      L.say(pickLine('story.hedgehogDone'), 3, 'closing');
     } else if (this.endT >= 0) {
       const e = this.endT;
       this.endT += dt;

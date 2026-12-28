@@ -464,7 +464,7 @@ export class FlamesMode extends ApproachMode {
     if (this.endT === null && super.finished) {
       this.endT = 0;
       L.sfx('cheer');
-      L.say(pickLine('story.flamesDone'), END_TIME);
+      L.say(pickLine('story.flamesDone'), END_TIME, 'closing');
     } else if (this.endT !== null) this.endT += dt;
   }
 
@@ -698,7 +698,7 @@ export class ThicketMode extends Mode {
   onWrong(tg: Target | null): void {
     if (!this.current || tg !== this.current) return;
     // The first slip says why, later ones now and then.
-    if (this.slips++ === 0 || this.L.rng.chance(SLIP_SAY)) this.L.say(pickLine('story.thicketSlip'), 2);
+    if (this.slips++ === 0 || this.L.rng.chance(SLIP_SAY)) this.L.say(pickLine('story.thicketSlip'), 2, 'story');
     const more = this.waiting === null ? slipWords(STORY_ORDER, this.added) : 0;
     this.added += more;
     this.L.count += more;
@@ -740,7 +740,7 @@ export class ThicketMode extends Mode {
     this.endT = 0;
     this.glide = { from: this.scroll, to: this.waiting! - (TAPKO_X + 230), k: 0, dur: WALK_END };
     this.L.sfx('cheer');
-    this.L.say(pickLine('story.thicketDone'), END_TIME);
+    this.L.say(pickLine('story.thicketDone'), END_TIME, 'closing');
   }
 
   /**

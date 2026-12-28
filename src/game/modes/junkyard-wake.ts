@@ -254,8 +254,8 @@ export class JunkpileMode extends HeroMode {
     if (lengthen(this.L, this.detour, 1)) r.words.splice(r.at + 1, 0, r.word(innerWord(this.L), false));
     this.dropIn();
     this.L.sfx('whoosh');
-    if (!this.slips++) this.L.say(t('story.junkpileSlip'), 3);
-    else if (this.L.rng.int(1, CAREFUL_EVERY) === 1) this.L.say(t('story.junkpileCareful'), 2.5);
+    if (!this.slips++) this.L.say(t('story.junkpileSlip'), 3, 'story');
+    else if (this.L.rng.int(1, CAREFUL_EVERY) === 1) this.L.say(t('story.junkpileCareful'), 2.5, 'talk');
     this.target();
   }
 
@@ -311,7 +311,7 @@ export class JunkpileMode extends HeroMode {
       if (was < BEEP_AT && now >= BEEP_AT) {
         this.beep();
         this.surprised(PILE_END_AT);
-        L.say(pickLine('story.junkpileDone'), PILE_END_AT);
+        L.say(pickLine('story.junkpileDone'), PILE_END_AT, 'closing');
       }
     }
     if (this.stageK < 1) this.stageK = Math.min(1, this.stageK + dt / 0.5);
@@ -556,7 +556,7 @@ export class CodeMode extends HeroMode {
     this.words.push(innerWord(this.L));
     // The word in progress ended the program: now its space comes before the new word.
     if (end && !tg.word.endsWith(' ')) tg.word += ' ';
-    if (!this.slips++) this.L.say(t('story.codeSlip'), 3);
+    if (!this.slips++) this.L.say(t('story.codeSlip'), 3, 'story');
   }
 
   /** The program is copied: his eyes light fully, he beeps, gets up and hops with the character. */
@@ -564,7 +564,7 @@ export class CodeMode extends HeroMode {
     this.endT = 0;
     this.lit = Number.POSITIVE_INFINITY;
     this.L.sfx('robotHappy');
-    this.L.say(pickLine('story.codeDone'), CODE_END_AT);
+    this.L.say(pickLine('story.codeDone'), CODE_END_AT, 'closing');
   }
 
   update(dt: number): void {

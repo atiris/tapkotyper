@@ -34,6 +34,7 @@ const RULES = [
   [/^src\/screens\/(parent|parent-gate|link-import)|^src\/ui\/(form|tabs|notes)/, ['parent']],
   [/^src\/app\/super|^src\/ui\/service/, ['service', 'eggs']],
   [/^src\/app\/theme|^src\/ui\/sky/, ['theme']],
+  [/^src\/app\/other-tabs/, ['two-tabs']],
   [/^src\/ui\/(tooltip|hotkeys|menu|chrome|toast|aro|tapko-visit|whistle)|^src\/input\//, ['tooltip', 'keyboard-only', 'eggs']],
   [/^src\/screens\/help/, ['help']],
   [/^src\/screens\/translate|^src\/i18n\//, ['translate', 'start-texts']],

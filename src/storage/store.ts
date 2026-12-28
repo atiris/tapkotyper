@@ -26,7 +26,7 @@ import {
   defaultSettings,
   emptyKeyStat,
 } from './schema';
-import { mergeStore, refill } from './merge';
+import { mergeStore, refill, same } from './merge';
 import { type Check, bool, entry, list, nullable, num, oneOf, record, shape, text } from './check';
 
 export const STORE_KEY = 'tapkotyper:v1';
@@ -304,19 +304,21 @@ export class Store {
 
   /**
    * Takes over what another tab saved since this one last read or wrote, joined with what changed
-   * here (`mergeStore`). The players stay the same objects, refilled. True when there was something.
+   * here (`mergeStore`). The players stay the same objects, refilled. True when that changed this tab's data.
    */
   takeOver(): boolean {
     const stored = safeGet(this.local, STORE_KEY);
     if (stored === null || stored === this.seen) return false;
     const theirs = this.parse(stored);
+    let changed = false;
     if (theirs) {
       const merged = mergeStore(this.parse(this.seen) ?? emptyStore(), this.data, theirs);
       for (const p of this.data.profiles) if (!merged.profiles.some((x) => x.id === p.id)) this.gone.set(p.id, JSON.stringify(p));
+      changed = !same(this.data, merged);
       refill(this.data, merged);
     }
     this.seen = stored;
-    return !!theirs;
+    return changed;
   }
 
   save(): boolean {

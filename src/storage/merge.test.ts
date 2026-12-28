@@ -177,6 +177,13 @@ describe('taking over', () => {
     expect(task.finished).toBe(1);
   });
 
+  it('reports nothing when the other tab only wrote the same data in another order', () => {
+    const { local, a } = tabs();
+    const { profiles, ...rest } = JSON.parse(local.getItem(STORE_KEY)!);
+    local.setItem(STORE_KEY, JSON.stringify({ ...rest, profiles }));
+    expect(a.takeOver()).toBe(false);
+  });
+
   it('keeps this tab\'s data when the storage was emptied or broken', () => {
     const { local, a, stored } = tabs();
     local.setItem(STORE_KEY, '{oops');

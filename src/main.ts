@@ -2,6 +2,7 @@ import './styles.css';
 import { type Screen, app, go, openRoute, parseRoute, registerScreen, screenVisit, useLanguage } from './app/app';
 import { installTheme } from './app/theme';
 import { installTestTyping } from './app/test-typing';
+import { watchOtherTabs } from './app/other-tabs';
 import { loadManifest, preloadPlay } from './gfx/assets';
 import { GUEST_ID, SUPER_ID } from './storage/schema';
 import { allTexts, askedLanguage, detectLanguage, onLateTexts } from './i18n/i18n';
@@ -98,6 +99,7 @@ async function boot(): Promise<void> {
   blockPinchZoom();
   window.addEventListener('popstate', () => void openRoute(location.hash));
   watchAutoFullscreen();
+  watchOtherTabs();
   noteVisit();
   // The rest of the texts and the map's and the level's code and pictures load while the child picks a player; the first screen's own go first.
   setTimeout(() => {

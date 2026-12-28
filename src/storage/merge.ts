@@ -8,7 +8,7 @@ type Rule = (base: any, mine: any, theirs: any) => unknown;
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
 
 /** The same stored value; a field that is undefined is the same as a missing one. */
-function same(a: unknown, b: unknown): boolean {
+export function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (!isObject(a) || !isObject(b) || Array.isArray(a) !== Array.isArray(b)) return false;
   if (Array.isArray(a) && a.length !== (b as unknown as unknown[]).length) return false;

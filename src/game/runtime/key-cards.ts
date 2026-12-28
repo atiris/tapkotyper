@@ -2,7 +2,7 @@ import { app, layout, saveProfile } from '../../app/app';
 import { homeKey } from '../../keyboard/layouts';
 import { enterAfter, keysToIntroduce } from '../../learning/lessons';
 import type { KeyboardGuide } from '../../ui/keyboard-guide';
-import { type ControlKey, showControlKey, showHomeRow, showKeysIntro, showNewKey } from '../cards';
+import { type ControlKey, type LayoutNotice, showControlKey, showHomeRow, showKeysIntro, showNewKey } from '../cards';
 import type { LevelDef } from '../levels';
 
 /** A control key's card, once per profile; it never counts among the learned keys. */
@@ -19,7 +19,7 @@ async function controlKey(host: HTMLElement, id: ControlKey): Promise<void> {
  * and Backspace. Returns the new keys shown (they count as introduced once play begins), or null
  * when the level was left (`gone`) in between.
  */
-export async function keyCards(host: HTMLElement, guide: KeyboardGuide, kind: LevelDef['kind'], gone: () => boolean): Promise<string[] | null> {
+export async function keyCards(host: HTMLElement, guide: KeyboardGuide, kind: LevelDef['kind'], notice: LayoutNotice, gone: () => boolean): Promise<string[] | null> {
   const p = app.profile!;
   const lay = layout();
   const shown: string[] = [];
@@ -35,7 +35,7 @@ export async function keyCards(host: HTMLElement, guide: KeyboardGuide, kind: Le
     // The home position comes on its own card before the first of F and J.
     if (homeKeys.includes(key) && !homeKeys.some(known)) await showHomeRow(host, lay);
     if (gone()) return null;
-    await showNewKey(host, key, lay, guide, p);
+    await showNewKey(host, key, lay, guide, p, notice);
     shown.push(key);
   }
   if (gone()) return null;

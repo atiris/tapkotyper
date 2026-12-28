@@ -47,6 +47,19 @@ describe('layouts', () => {
     expect(d.observe('Digit4', '4', false)).toBe('us-qwerty');
   });
 
+  it('takes one press of a key card as enough, on the asked key only', () => {
+    const d = new LayoutMismatchDetector('sk-qwertz');
+    expect(d.observe('Digit4', '4', false, 'š')).toBeNull();
+    expect(d.observe('Digit3', 'š', false, 'š')).toBeNull();
+    expect(d.observe('Digit3', '3', false, 'š')).toBe('us-qwerty');
+  });
+
+  it('does not blame the layout for a later wrong key', () => {
+    const d = new LayoutMismatchDetector('sk-qwertz', 1);
+    expect(d.observe('Digit3', '3', false)).toBe('us-qwerty');
+    expect(d.observe('KeyS', 'a', false, 'š')).toBeNull();
+  });
+
   it('detects Slovak QWERTY on a Slovak QWERTZ profile', () => {
     const d = new LayoutMismatchDetector('sk-qwertz');
     expect(d.observe('KeyY', 'y', false)).toBeNull();

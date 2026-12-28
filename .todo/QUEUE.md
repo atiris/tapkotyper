@@ -6,7 +6,6 @@ each in its own clean session. One line per plan in `.todo/`:
 listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line.
 
-- [P2] 129-os-keyboard-language.md - after 121: the same places in cards and input
 - [P2] 130-local-voice.md - the privacy promise about the voice
 - [P3] 131-placement-fast-typist.md - the check for those who already type
 - [P3] 132-space-moon.md - look only

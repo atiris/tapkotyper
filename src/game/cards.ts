@@ -354,11 +354,15 @@ function fingerLine(layout: Layout, key: string): HTMLElement | null {
 /** Most marks of right and wrong keys in the card's row; older ones make room. */
 const MARKS_MAX = 10;
 
+/** The line for a press that shows the computer types another layout than the card teaches, else null. */
+export type LayoutNotice = (code: string, key: string, shift: boolean, asked: string) => string | null;
+
 /**
  * Introduces a new key alone: where it is and which finger, typed three times; Tapko shows it, and every
- * typed character jumps off his head. Each key leaves a green check or a red cross in the line.
+ * typed character jumps off his head. Each key leaves a green check or a red cross in the line; a press
+ * that `notice` explains by another keyboard layout leaves none, the card shows that line instead.
  */
-export function showNewKey(host: HTMLElement, key: string, layout: Layout, guide: KeyboardGuide, p: Profile): Promise<void> {
+export function showNewKey(host: HTMLElement, key: string, layout: Layout, guide: KeyboardGuide, p: Profile, notice: LayoutNotice): Promise<void> {
   return new Promise((resolve) => {
     const marks = h('span', { class: 'newkey-marks', 'aria-hidden': 'true' });
     const big = h('span', { class: `big-key small ${key === SPACE ? 'wide' : ''}` }, bigKeyText(key));
@@ -366,13 +370,15 @@ export function showNewKey(host: HTMLElement, key: string, layout: Layout, guide
     const shift = key === SHIFT_L ? 'ShiftLeft' : key === SHIFT_R ? 'ShiftRight' : null;
     const tapko = h('div', { class: 'newkey-tapko' }, tapkoElement(p.companion, 'happy', 220));
     const hint = h('span', {}, cardHint(key));
+    const otherLayout = h('p', { class: 'hint newkey-layout', role: 'status' });
     const card = h('div', { class: 'card newkey-card', 'data-sample': sample },
       closeButton(() => done(), t('newKey.skip')),
       tapko,
       h('div', { class: 'newkey-how' },
         h('h2', {}, big, t('newKey.title')),
         fingerLine(layout, key),
-        h('p', { class: 'hint newkey-type' }, hint, ' ', marks)));
+        h('p', { class: 'hint newkey-type' }, hint, ' ', marks),
+        otherLayout));
     const overlay = h('div', { class: 'overlay' }, card);
     host.append(overlay);
     guide.show(sample);
@@ -410,6 +416,11 @@ export function showNewKey(host: HTMLElement, key: string, layout: Layout, guide
       if (!caps && hint.textContent === t('level.capsLock')) {
         hint.textContent = cardHint(key);
         guide.capsLock(false);
+      }
+      const line = notice(e.code, typed, e.shiftKey, sample);
+      if (line) {
+        otherLayout.textContent = line;
+        return;
       }
       // Shift cards count the capital with either Shift, but say once when it was the wrong one.
       const ok = typed === sample;

@@ -386,7 +386,7 @@ export class LevelRuntime {
       saveProfile();
     }
     if (teaches) {
-      const shown = await keyCards(host, this.guide, this.def.kind, () => this.disposed);
+      const shown = await keyCards(host, this.guide, this.def.kind, this.layoutNotice, () => this.disposed);
       if (!shown) return;
       this.shownKeys = shown;
     }
@@ -427,13 +427,13 @@ export class LevelRuntime {
    */
   private async prepareTask(host: HTMLElement, spec: TaskSpec): Promise<void> {
     const p = app.profile!, lay = layout();
-    const shown = await keyCards(host, this.guide, this.def.kind, () => this.disposed);
+    const shown = await keyCards(host, this.guide, this.def.kind, this.layoutNotice, () => this.disposed);
     if (!shown) return;
     this.shownKeys = shown;
     const content = taskContent(spec, activeKeys(p), lay);
     for (const key of content.untaught) {
       if (this.disposed) return;
-      await showNewKey(host, key, lay, this.guide, p);
+      await showNewKey(host, key, lay, this.guide, p, this.layoutNotice);
     }
     if (this.disposed) return;
     this.taskItems = content.items.length || !spec.dictionary ? content.items : this.dictionaryItems(spec);
@@ -649,13 +649,24 @@ export class LevelRuntime {
   private onRaw(code: string, key: string, shift: boolean): void {
     this.hadKeydown = true;
     if (this.mismatchShown) return;
-    const other = this.mismatch.observe(code, key, shift);
-    if (other) {
-      this.mismatchShown = true;
-      this.kbSettings.flag(other);
-      this.say(t('level.layoutHint', { layout: t(`layouts.${other}`) }), 7, 'story');
-    }
+    const line = this.layoutNotice(code, key, shift);
+    if (line) this.say(line, 12, 'story');
   }
+
+  /**
+   * What to tell once the typed characters fit another layout, in play or on a key card: a layout of another
+   * language is most likely the computer's own setting. The keyboard settings are flagged the first time.
+   */
+  private layoutNotice = (code: string, key: string, shift: boolean, asked?: string): string | null => {
+    const other = this.mismatch.observe(code, key, shift, asked);
+    if (!other) return null;
+    if (!this.mismatchShown) this.kbSettings.flag(other);
+    this.mismatchShown = true;
+    const ua = navigator.userAgent;
+    const system = /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : '';
+    const sameLanguage = other.slice(0, 2) === app.profile!.layout.slice(0, 2);
+    return t(sameLanguage ? 'level.layoutHint' : `level.computerLayout${system}`, { layout: t(`layouts.${other}`) });
+  };
 
   /** The locked target has its letters and waits for Enter. */
   private get waitsEnter(): boolean {

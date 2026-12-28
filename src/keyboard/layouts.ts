@@ -225,8 +225,11 @@ export class LayoutMismatchDetector {
       .sort((a, b) => Number(b.startsWith(lang)) - Number(a.startsWith(lang)));
   }
 
-  /** Feeds one key event; returns the suspected layout once the evidence is strong enough. */
-  observe(code: string, key: string, shift: boolean): LayoutId | null {
+  /**
+   * Feeds one key event; returns the suspected layout once the evidence is strong enough. A key card gives
+   * the character it asks for: its own physical key typing another layout's character is evidence enough.
+   */
+  observe(code: string, key: string, shift: boolean, asked?: string): LayoutId | null {
     const mine = keyByCode(LAYOUTS[this.layout], code);
     if (!mine || key.length !== 1) return null;
     const lower = key.toLowerCase();
@@ -235,7 +238,9 @@ export class LayoutMismatchDetector {
       for (const [id, n] of this.votes) this.votes.set(id, Math.max(0, n - 1));
       return null;
     }
-    for (const id of this.others) if (typed(keyByCode(LAYOUTS[id], code))) this.votes.set(id, (this.votes.get(id) ?? 0) + 1);
-    return this.others.find((id) => (this.votes.get(id) ?? 0) >= this.threshold) ?? null;
+    const fits = this.others.filter((id) => typed(keyByCode(LAYOUTS[id], code)));
+    for (const id of fits) this.votes.set(id, (this.votes.get(id) ?? 0) + 1);
+    const askedKey = !!asked && stepsFor(LAYOUTS[this.layout], asked).some((s) => s.code === code);
+    return fits.find((id) => askedKey || this.votes.get(id)! >= this.threshold) ?? null;
   }
 }

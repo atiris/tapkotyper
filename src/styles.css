@@ -1269,6 +1269,8 @@ body:not(.gfx-simple) .level-screen.covered :is(.stage-wrap *, .overlay .tapko-s
 .keys-intro .space-key { margin: 0.8rem 0 0; height: 56px; }
 .newkey-finger { font-size: 1.15rem; }
 .newkey-how .newkey-type { margin-top: 0.9rem; }
+.newkey-how .newkey-layout { max-width: 26rem; line-height: 1.4; text-wrap: pretty; }
+.newkey-layout:empty { display: none; }
 .newkey-type { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; }
 .newkey-marks { display: inline-flex; gap: 0.2rem; }
 .newkey-mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; animation: pop-in 0.2s ease; }

@@ -186,13 +186,13 @@ const USES_MAX = 2;
 /** Share of targets that are made-up words with a known letter none of the dictionary words holds. */
 const STRAY_SHARE = 0.2;
 
-/** Every lower-case letter some word of a dictionary holds, worked out once per dictionary. */
+/** Every letter some word of a dictionary holds, its names apart (they come only with a capital), worked out once per dictionary. */
 const heldLetters = new WeakMap<string[], Set<string>>();
 function lettersOf(dict: string[]): Set<string> {
   let set = heldLetters.get(dict);
   if (!set) {
     set = new Set();
-    for (const w of dict) for (const c of w.normalize('NFC').toLowerCase()) set.add(c);
+    for (const w of dict) if (w[0] === w[0].toLowerCase()) for (const c of w.normalize('NFC')) set.add(c);
     heldLetters.set(dict, set);
   }
   return set;
@@ -428,6 +428,11 @@ export class WordSource {
       sample = short.length ? Array.from({ length: 16 }, () => this.rng.pick(short)) : [];
     }
     if (!sample.length) return this.heard ? this.weightedLetter(focus) : this.pseudo(maxLen, focus);
+    // A rare letter's words (Czech `w`: `kiwi` alone) are seldom among the random ones: one of them is always in.
+    if (focus && !sample.some((w) => w.includes(focus))) {
+      const holding = pool.filter((w) => w.includes(focus) && w.length <= maxLen);
+      if (holding.length) sample.push(this.rng.pick(holding));
+    }
     const weights = sample.map((w) => {
       let s = 0;
       for (const c of w) s += this.opts.weights?.[c] ?? 1;

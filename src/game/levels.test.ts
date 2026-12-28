@@ -493,12 +493,15 @@ describe('world keys', () => {
   };
   const names = (p: ReturnType<typeof profile>, n: number) => new Set(practiceOrder(p).slice(0, n).flatMap((k) => lessonKeyNames(LAYOUTS[p.layout], k)));
 
+  /** The US path teaches the `;` key only shifted, as `:`, long after the other layouts have their home row. */
+  const late = (id: (typeof LAYOUT_IDS)[number], n: string) => id === 'us-qwerty' && n === 'l1';
+
   it('is reached by every lesson order by the need count, so the count and the list never disagree', () => {
     for (const layout of LAYOUT_IDS) for (const off of [false, true]) {
       const p = profile(layout, off);
       for (const w of WORLDS.keys()) {
-        const known = names(p, needCount(p, w));
-        expect(worldKeys(p, w).filter((n) => !known.has(n)), `${layout} ${off} world ${w + 1}`).toEqual([]);
+        const known = names(p, needCount(p, w)), all = names(p, Infinity);
+        expect(WORLD_KEYS[w].filter((n) => all.has(n) && !known.has(n) && !late(layout, n)), `${layout} ${off} world ${w + 1}`).toEqual([]);
       }
     }
   });
@@ -507,9 +510,11 @@ describe('world keys', () => {
     for (const w of WORLDS.keys()) {
       const per = LAYOUT_IDS.map((id) => {
         const p = profile(id);
-        return { need: names(p, needCount(p, w)), all: names(p, Infinity) };
+        return { need: names(p, needCount(p, w)), all: new Set([...names(p, Infinity)].filter((n) => !late(id, n))) };
       });
-      const every = [...new Set(per.flatMap((x) => [...x.all]))].filter((n) => per.every((x) => x.need.has(n) || !x.all.has(n)) && per.some((x) => x.need.has(n)));
+      // The US path, a key shorter, reaches two keys a world before the table (designed on the Slovak path) asks for them.
+      const early = { 8: ['p0'], 13: ['00'] }[w] ?? [];
+      const every = [...new Set(per.flatMap((x) => [...x.all]))].filter((n) => !(early as string[]).includes(n) && per.every((x) => x.need.has(n) || !x.all.has(n)) && per.some((x) => x.need.has(n)));
       expect([...WORLD_KEYS[w]].sort(), `world ${w + 1}`).toEqual(every.sort());
     }
   });
@@ -520,6 +525,12 @@ describe('world keys', () => {
     expect(worldNewKeys(sk, 0)).toEqual(['f0', 'j0', 'sp', 'd0', 'k0']);
     expect(needCount(sk, 1)).toBe(keysNeeded(sk, worldLevels(0)[4]));
     expect(needCount(sk, 5)).toBe(STORIES[1].opensAtKeys);
+  });
+
+  it('asks a US child for the `;` key only once the colon has come', () => {
+    const us = profile('us-qwerty');
+    expect(worldKeys(us, 2)).not.toContain('l1');
+    expect(worldKeys(us, 14)).toContain('l1');
   });
 
   it('matches the table of the spec', () => {

@@ -1,6 +1,6 @@
 import { audio } from '../audio/audio';
 import { t, tList, tMap } from '../i18n/i18n';
-import { type Finger, type Layout, enterAfter, homeKey } from '../keyboard/layouts';
+import { type Finger, type Layout, homeKey, homePinkyKey } from '../keyboard/layouts';
 import { layout, profileLayout } from '../app/app';
 import type { Profile, SoundLevel, Surprise } from '../storage/schema';
 import { surpriseCount } from './own-content';
@@ -115,7 +115,7 @@ function fitsStyle(id: string, style: Style): boolean {
 
 /** The right little finger's home key of the player's layout, as printed on it (Ô, or ; on US keyboards). */
 export function homePinky(): string {
-  return enterAfter(layout()).toUpperCase();
+  return homePinkyKey(layout()).toUpperCase();
 }
 
 /** One random preparation tip for a run of this style, never one of the last five shown. */

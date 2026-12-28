@@ -23,7 +23,7 @@ const SK_GROUPS = [
 ];
 
 const US_GROUPS = [
-  ['f', 'j', SPACE], ['d', 'k'], ['s', 'l'], ['a', ';'], ['g', 'h'], ['e', 'i'], ['r', 'u'], ['.'], ['o'], ['t'], ['n'], [','], ["'"], ['c'], ['v'], ['m'], ['p'], [SHIFT_L],
+  ['f', 'j', SPACE], ['d', 'k'], ['s', 'l'], ['a'], ['g', 'h'], ['e', 'i'], ['r', 'u'], ['.'], ['o'], ['t'], ['n'], [','], ["'"], ['c'], ['v'], ['m'], ['p'], [SHIFT_L],
   ['b'], ['y'], [SHIFT_R], ['w'], ['x'], ['q'], ['z'], ['?'], [':'],
   ['1'], ['!'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8'], ['9'], ['0'], ['-'],
 ];
@@ -52,6 +52,15 @@ export function lessonOrder(layout: LayoutId): string[] {
 
 export function firstKeys(layout: LayoutId): string[] {
   return [...lessonGroups(layout)[0]];
+}
+
+/**
+ * The key under the right little finger on the home row that the lessons teach (`ô`, `ů`, US `'`):
+ * targets end with Enter once it is known.
+ */
+export function enterAfter(layout: Layout): string {
+  const order = lessonOrder(layout.id);
+  return layout.rows[2].find((d) => d.finger === 9 && order.includes(d.base))!.base;
 }
 
 /** Keys each step of the free practice slider adds. */
@@ -204,10 +213,14 @@ export function isKeyReady(profile: Profile, key: string): boolean {
   return isReady(profile.stats.keys[key], readyWindow(key));
 }
 
-/** The lesson group of the key unlocked last (push order), so a gap the keyboard check left comes after the newest keys. */
+/**
+ * The lesson group of the key unlocked last (push order), so a gap the keyboard check left comes after the newest
+ * keys. An unlocked key the lessons do not teach does not count.
+ */
 function newestUnlocked(profile: Profile): string[] | undefined {
-  const last = profile.progress.unlockedKeys[profile.progress.unlockedKeys.length - 1];
-  return lessonGroups(profile.layout).find((g) => g.includes(last));
+  const groups = lessonGroups(profile.layout);
+  const last = [...profile.progress.unlockedKeys].reverse().find((k) => groups.some((g) => g.includes(k)));
+  return groups.find((g) => g.includes(last!));
 }
 
 /**

@@ -1,4 +1,4 @@
-import { type Layout, allKeys, diacritics, enterAfter, hasDeadKeys, lettersOnDigitRow, pinkyLetters, swapsYZ } from '../keyboard/layouts';
+import { type Layout, allKeys, diacritics, hasDeadKeys, homePinkyKey, lettersOnDigitRow, pinkyLetters, swapsYZ } from '../keyboard/layouts';
 
 /** What a layout needs for a tip about its keys; a tip not listed fits every layout. */
 const NEEDS: Record<string, (l: Layout) => boolean> = {
@@ -16,5 +16,5 @@ export const tipFits = (id: string, layout: Layout): boolean => NEEDS[id]?.(layo
 
 /** The keys tip texts name, taken from the layout: the home pinky key, the digit row's letters, the right pinky's letters. */
 export function tipKeys(layout: Layout): { pinky: string; numberRow: string; pinkyKeys: string } {
-  return { pinky: enterAfter(layout).toUpperCase(), numberRow: lettersOnDigitRow(layout).join(' '), pinkyKeys: pinkyLetters(layout).join(' ') };
+  return { pinky: homePinkyKey(layout).toUpperCase(), numberRow: lettersOnDigitRow(layout).join(' '), pinkyKeys: pinkyLetters(layout).join(' ') };
 }

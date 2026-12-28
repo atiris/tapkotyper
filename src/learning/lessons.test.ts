@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { newProfile } from '../storage/store';
 import { emptyKeyStat } from '../storage/schema';
-import { ENTER, LAYOUTS, enterAfter, fingerFor } from '../keyboard/layouts';
-import { SHIFT_L, STATS_WINDOW, activeKeys, keyMastery, lessonKeyNames, masteredKeyNames, lessonKeysFor, advanceLesson, aimKeys, firstKeys, keysAccuracy, notReadyKeys, isFluent, isReady, keysToIntroduce, lessonOrder, practiceOrder, practiceSteps, punctuationKeys, reactionLimit, shiftKeyOf, stepHolding } from './lessons';
+import { ENTER, LAYOUTS, fingerFor } from '../keyboard/layouts';
+import { SHIFT_L, STATS_WINDOW, activeKeys, enterAfter, keyMastery, lessonKeyNames, masteredKeyNames, lessonKeysFor, advanceLesson, aimKeys, firstKeys, keysAccuracy, notReadyKeys, isFluent, isReady, keysToIntroduce, lessonOrder, practiceOrder, practiceSteps, punctuationKeys, reactionLimit, shiftKeyOf, stepHolding } from './lessons';
 import { agoOf, keyReport, lastTraining, masterySummary, recordPress, weakKeys } from './stats';
 
 describe('lesson order', () => {
   it('starts on the home row with the index fingers', () => {
     expect(firstKeys('sk-qwertz')).toEqual(['f', 'j', ' ']);
     expect(lessonOrder('sk-qwertz').slice(0, 9)).toEqual(['f', 'j', ' ', 'd', 'k', 's', 'l', 'a', 'ô']);
-    expect(lessonOrder('us-qwerty')[8]).toBe(';');
+    expect(lessonOrder('us-qwerty').slice(7, 10)).toEqual(['a', 'g', 'h']);
   });
 
   it('brings punctuation in with the letters and each Shift in the middle', () => {
@@ -131,7 +131,7 @@ describe('mastery and unlocking', () => {
 
   it('brings Enter after the home key of the right little finger, pressed by that finger', () => {
     expect(enterAfter(LAYOUTS['sk-qwertz'])).toBe('ô');
-    expect(enterAfter(LAYOUTS['us-qwerty'])).toBe(';');
+    expect(enterAfter(LAYOUTS['us-qwerty'])).toBe("'");
     expect(fingerFor(LAYOUTS['sk-qwertz'], ENTER)).toBe(9);
   });
 

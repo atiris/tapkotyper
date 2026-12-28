@@ -124,8 +124,8 @@ export function keyByCode(layout: Layout, code: string): KeyDef | undefined {
   return allKeys(layout).find((d) => d.code === code);
 }
 
-/** The key under the right little finger on the home row (`ô`, `ů`, `;`): targets end with Enter once it is known. */
-export function enterAfter(layout: Layout): string {
+/** The key where the right little finger rests on the home row (`ô`, `ů`, `;`). */
+export function homePinkyKey(layout: Layout): string {
   return layout.rows[2].find((d) => d.finger === 9)!.base;
 }
 

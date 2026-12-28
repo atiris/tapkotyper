@@ -1,5 +1,5 @@
 import { CLOSE, FALLBACK, LANGS, LANGUAGES } from '../i18n/i18n';
-import { LAYOUTS, enterAfter } from '../keyboard/layouts';
+import { LAYOUTS, homePinkyKey } from '../keyboard/layouts';
 import type { Lang } from '../storage/schema';
 
 /**
@@ -49,7 +49,7 @@ export function aboutPage(lang: Lang, d: Dict, langs: readonly Lang[] = LANGS): 
     install: link(text(d, 'about.installHelp'), text(d, 'about.install')),
     readme: link(`${REPO}#readme`, text(d, 'about.readme')),
     report: link(`${REPO}/issues/new`, text(d, 'about.authorReport')),
-    pinky: esc(enterAfter(LAYOUTS[LANGUAGES[lang].layout]).toUpperCase()),
+    pinky: esc(homePinkyKey(LAYOUTS[LANGUAGES[lang].layout]).toUpperCase()),
   };
   const p = (key: string) => `<p>${rich(text(d, key), marks)}</p>`;
   const ul = (items: string[]) => `<ul>${items.map((l) => `<li>${rich(l, marks)}</li>`).join('')}</ul>`;

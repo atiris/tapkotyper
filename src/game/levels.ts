@@ -13,7 +13,7 @@ export const WORLDS: WorldId[] = ['meadow', 'space', 'planet', 'dragons', 'egg',
 /**
  * The keys a world asks the child to master before it opens, by place (keyName): the keys of the worlds before it. Every
  * game of the world may use them. Each holds the keys every layout's lesson order reaches by the world's need count
- * (`needCount`), or never teaches; the source the worlds are designed with is `.specify/learning/world-keys.md`.
+ * (`needCount`), or never teaches (US `l1`, only its `:` much later, is left out until then); the source the worlds are designed with is `.specify/learning/world-keys.md`.
  */
 const N2 = ['f0', 'j0', 'sp', 'd0', 'k0'];
 const N3 = [...N2, 's0', 'l0', 'a0', 'l1', 'g0'];
@@ -39,10 +39,10 @@ export function needCount(p: Profile, world: number): number {
   return keysNeeded(p, before[before.length - 1]);
 }
 
-/** The world's keys to master (its need) the profile's practice order teaches: a key it never has (no diacritics, another layout) is left out. */
+/** The world's keys to master (its need) the profile's practice order reaches by then: a key it never has (no diacritics, another layout) or brings later is left out. */
 export function worldKeys(p: Profile, world: number): string[] {
   const layout = LAYOUTS[p.layout];
-  const taught = new Set(practiceOrder(p).flatMap((k) => lessonKeyNames(layout, k)));
+  const taught = new Set(practiceOrder(p).slice(0, needCount(p, world)).flatMap((k) => lessonKeyNames(layout, k)));
   return WORLD_KEYS[world].filter((n) => taught.has(n));
 }
 

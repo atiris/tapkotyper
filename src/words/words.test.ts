@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { LAYOUTS } from '../keyboard/layouts';
-import { lessonOrder } from '../learning/lessons';
+import { LAYOUTS, LAYOUT_IDS } from '../keyboard/layouts';
+import { advanceLesson, lessonOrder, newestGroup, shiftKeyOf } from '../learning/lessons';
+import { type LayoutId, emptyKeyStat } from '../storage/schema';
+import { newProfile } from '../storage/store';
 import { WordSource, filterWords, loadWords, heardSafe, isBlocked, parseOwnWords, textPhrases, typableText, untypableWords } from './words';
 
 /** A dictionary big enough that no word's uses are limited: consonant, vowel, consonant. */
@@ -329,5 +331,39 @@ describe('Czech word list', () => {
     const heard = [10, 20, 30].map((n) => filterWords(dict, letters(n), [2, 8]).filter((w) => heardSafe(w, 'cs')).length);
     console.log('Czech dictation words by keys:', heard);
     expect(heard[2]).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('every lesson key comes in the targets', () => {
+  const dicts = Object.fromEntries(['sk', 'cs', 'en'].map((l) => [l, (JSON.parse(readFileSync(`public/words/${l}.json`, 'utf8')) as { words: string[] }).words]));
+  const dictOf = (id: LayoutId) => dicts[{ sk: 'sk', cz: 'cs', us: 'en' }[id.slice(0, 2) as 'sk' | 'cz' | 'us']];
+  const sourceOf = (id: LayoutId, keys: string[], focus: string[]) =>
+    new WordSource(dictOf(id), { keys, focus, len: [2, 6], noDiacritics: false, layout: LAYOUTS[id], seed: 18 });
+  /** The lesson keys pressed to type a target: a capital is its letter and its Shift. */
+  const pressed = (id: LayoutId, target: string) => [...target].flatMap((c) => {
+    const shift = shiftKeyOf(LAYOUTS[id], c);
+    return shift ? [shift, c.toLowerCase()] : [c];
+  });
+  const next = (src: WordSource) => src.next(new Set(), undefined, 4);
+
+  it.each(LAYOUT_IDS)('%s: a key in focus is in one of 200 targets', (id) => {
+    const order = lessonOrder(id);
+    for (const [i, key] of order.entries()) {
+      const src = sourceOf(id, order.slice(0, i + 1), [key]);
+      expect(Array.from({ length: 200 }, () => next(src)).some((t) => pressed(id, t).includes(key)), key).toBe(true);
+    }
+  });
+
+  it.each(LAYOUT_IDS)('%s: a perfect typist opens all keys', (id) => {
+    const p = newProfile('Ema', 'sk', id);
+    const unlocked = p.progress.unlockedKeys;
+    for (let round = 0; round < 300 && unlocked.length < lessonOrder(id).length; round++) {
+      const src = sourceOf(id, unlocked, newestGroup(p));
+      for (let i = 0; i < 100; i++) {
+        for (const key of pressed(id, next(src))) (p.stats.keys[key] ??= emptyKeyStat()).recent.push(1);
+      }
+      advanceLesson(p);
+    }
+    expect(lessonOrder(id).filter((k) => !unlocked.includes(k))).toEqual([]);
   });
 });

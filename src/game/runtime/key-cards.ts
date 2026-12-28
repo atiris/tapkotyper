@@ -1,6 +1,6 @@
 import { app, layout, saveProfile } from '../../app/app';
-import { enterAfter, homeKey } from '../../keyboard/layouts';
-import { keysToIntroduce } from '../../learning/lessons';
+import { homeKey } from '../../keyboard/layouts';
+import { enterAfter, keysToIntroduce } from '../../learning/lessons';
 import type { KeyboardGuide } from '../../ui/keyboard-guide';
 import { type ControlKey, showControlKey, showHomeRow, showKeysIntro, showNewKey } from '../cards';
 import type { LevelDef } from '../levels';

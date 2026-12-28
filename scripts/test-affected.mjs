@@ -9,7 +9,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 
 /** Files every spec depends on: a change here runs the whole e2e suite. */
-const GLOBAL = /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig\.json|index\.html|e2e\/(helpers|contrast)\.ts|src\/main\.ts|src\/app\/(app|fast|test-typing)\.ts|src\/storage\/(store|lock|idb)\.ts|src\/ui\/dom\.ts)/;
+const GLOBAL = /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig\.json|index\.html|e2e\/(helpers|contrast)\.ts|src\/main\.ts|src\/app\/(app|fast|test-typing)\.ts|src\/storage\/(store|merge|lock|idb)\.ts|src\/ui\/dom\.ts)/;
 /** Files no spec can catch: specs, plans, pictures' sources, tools, scripts. */
 const NO_E2E = /^(\.specify|\.research|\.scenarios|\.todo|\.claude|docs|assets-src|tools|temp|scripts)\/|\.md$|^(LICENSE|TRADEMARKS|\.gitignore|\.gitattributes|\.ignore)/;
 const SMOKE = ['play'];

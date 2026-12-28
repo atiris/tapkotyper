@@ -9,12 +9,20 @@ Decisions
 - The guest lives in `sessionStorage`, one per tab: unchanged. No new fields in the UI, no data version.
 
 ### Step 1 - Merge on save [opus]
-- [ ] `mergeStore` + `Store.save` with the base kept since the last read; unit tests for each decision above (two `Store` objects over one fake storage)
-- [ ] Find the places that hold a profile object over time (`const p = app.profile` in screens, runtime, modes) and make them safe with a replaced object, or keep the object and refill it in place, whichever is smaller; say which in Progress
+- [x] `mergeStore` + `Store.save` with the base kept since the last read; unit tests for each decision above (two `Store` objects over one fake storage)
+- [x] Find the places that hold a profile object over time (`const p = app.profile` in screens, runtime, modes) and make them safe with a replaced object, or keep the object and refill it in place, whichever is smaller; say which in Progress
 
 ### Step 2 - Take over from the other tab
 - [ ] `storage` and `visibilitychange` listeners, redraw of the start page and the map
 - [ ] e2e spec with two pages of one context: task link taken in B, F4 in A, the task stays; player made in B stays after a save in A; a level finished in B shows on A's map. Line in `RULES` of `scripts/test-affected.mjs`
+
+## Progress
+- Step 1: `src/storage/merge.ts` (`mergeStore`, `refill`), `Store.takeOver()` reads the other tab's save and returns true when there was one; `save()` calls it. Step 2 only has to call `takeOver()` from the listeners and redraw.
+- The objects are kept and refilled in place (about 60 places hold `app.profile`, its settings, progress or a task), so `app.profile` needs no new pointer. Only a player removed in the other tab leaves the store while `app.profile` still holds them: step 2 sends the map to the start page then. A change made to them afterwards brings them back (`Store.update`).
+- A player removed here is removed also when the other tab changed them; "delete all" takes over first, so it deletes the players the other tab made too.
+- Worn accessories, key statistics of one key and a day's session are taken whole from one tab, never mixed. A task's best run is the better one. A thing one tab lost (a parrot flown away) stays lost.
+- Checked: unit suite, `play`, `teacher-links`, `parent`, `theme`. The store is in `GLOBAL`, so `test:affected` runs the whole e2e suite: run it in parts with `npx playwright test <specs> --fully-parallel --workers=4` side by side over one running server (one worker per file takes over 10 minutes for `play` alone). Under that load the super word (4 s limit) in `play.spec.ts` "the fairy story" failed once and passed 3 of 3 alone.
+- An emptied storage counts as nothing new: this tab writes its data back, as before.
 
 ## Finish
 `npm run test:affected`; the two-tab story by hand in the browser, console clean.

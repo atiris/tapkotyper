@@ -26,6 +26,7 @@ import {
   defaultSettings,
   emptyKeyStat,
 } from './schema';
+import { mergeStore, refill } from './merge';
 import { type Check, bool, entry, list, nullable, num, oneOf, record, shape, text } from './check';
 
 export const STORE_KEY = 'tapkotyper:v1';
@@ -282,21 +283,49 @@ function safeSet(storage: Storage | undefined, key: string, value: string): bool
 export class Store {
   data: StoreData;
   guest: Profile | null = null;
+  /** The stored text this tab last read or wrote; another text there means another tab saved since. */
+  private seen: string | null;
+  /** Players another tab removed (id -> as they were then): one changed here afterwards comes back. */
+  private gone = new Map<string, string>();
 
   constructor(private local: Storage | undefined = globalThis.localStorage, private session: Storage | undefined = globalThis.sessionStorage) {
-    let raw: any = null;
-    const stored = safeGet(local, STORE_KEY);
-    try { raw = JSON.parse(stored ?? 'null'); } catch { safeSet(local, BROKEN_KEY, stored!); }
-    this.data = readStore(raw);
+    this.seen = safeGet(local, STORE_KEY);
+    this.data = this.parse(this.seen) ?? emptyStore();
     try {
       const g = JSON.parse(safeGet(session, GUEST_KEY) ?? 'null');
       if (isProfile(g)) this.guest = normalizeProfile(g);
     } catch { this.guest = null; }
   }
 
+  /** The data of a stored text; null, and the text kept aside, when it does not parse. */
+  private parse(stored: string | null): StoreData | null {
+    try { return readStore(JSON.parse(stored ?? 'null')); } catch { safeSet(this.local, BROKEN_KEY, stored!); return null; }
+  }
+
+  /**
+   * Takes over what another tab saved since this one last read or wrote, joined with what changed
+   * here (`mergeStore`). The players stay the same objects, refilled. True when there was something.
+   */
+  takeOver(): boolean {
+    const stored = safeGet(this.local, STORE_KEY);
+    if (stored === null || stored === this.seen) return false;
+    const theirs = this.parse(stored);
+    if (theirs) {
+      const merged = mergeStore(this.parse(this.seen) ?? emptyStore(), this.data, theirs);
+      for (const p of this.data.profiles) if (!merged.profiles.some((x) => x.id === p.id)) this.gone.set(p.id, JSON.stringify(p));
+      refill(this.data, merged);
+    }
+    this.seen = stored;
+    return !!theirs;
+  }
+
   save(): boolean {
     if (this.guest) safeSet(this.session, GUEST_KEY, JSON.stringify(this.guest));
-    return safeSet(this.local, STORE_KEY, JSON.stringify(this.data));
+    this.takeOver();
+    const text = JSON.stringify(this.data);
+    if (!safeSet(this.local, STORE_KEY, text)) return false;
+    this.seen = text;
+    return true;
   }
 
   get profiles(): Profile[] {
@@ -318,7 +347,12 @@ export class Store {
     if (p.id === GUEST_ID) this.guest = p;
     else {
       const i = this.data.profiles.findIndex((x) => x.id === p.id);
+      const gone = this.gone.get(p.id);
       if (i >= 0) this.data.profiles[i] = p;
+      else if (gone !== undefined && gone !== JSON.stringify(p)) {
+        this.gone.delete(p.id);
+        this.data.profiles.push(p);
+      }
     }
     this.save();
   }
@@ -331,6 +365,7 @@ export class Store {
 
   /** Every player of this browser goes. */
   removeAll(): void {
+    this.takeOver();
     try { this.local?.removeItem(BROKEN_KEY); } catch { /* blocked storage */ }
     this.data.profiles = [];
     this.data.lastProfileId = null;

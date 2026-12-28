@@ -300,6 +300,11 @@ export class KeyboardGuide {
     if (codes.length || this.hands) this.handsView().hold(codes.filter((c) => !up.includes(c)));
   }
 
+  /** Lights the Caps Lock key while the lock spoils the typing. */
+  capsLock(on: boolean): void {
+    this.keys.get('CapsLock')?.classList.toggle('warn', on);
+  }
+
   setVisible(on: boolean): void {
     this.el.classList.toggle('hidden', !on);
   }

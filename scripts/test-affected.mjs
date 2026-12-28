@@ -38,6 +38,7 @@ const RULES = [
   [/^src\/app\/other-tabs/, ['two-tabs']],
   [/^src\/ui\/(tooltip|hotkeys|menu|chrome|toast|aro|tapko-visit|whistle)|^src\/input\//, ['tooltip', 'keyboard-only', 'eggs']],
   [/^src\/screens\/help/, ['help']],
+  [/^src\/input\/caps|^src\/game\/(cards|runtime\.ts)/, ['caps']],
   [/^src\/screens\/translate|^src\/i18n\//, ['translate', 'start-texts']],
   [/^public\/i18n\//, ['start-texts', 'translate', 'layout', 'mobile']],
   [/^src\/app\/(keyboard-gate|about-page)/, ['mobile']],

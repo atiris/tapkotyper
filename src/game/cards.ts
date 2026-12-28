@@ -1,5 +1,6 @@
 import { audio } from '../audio/audio';
 import { t, tList, tMap } from '../i18n/i18n';
+import { capsSlip } from '../input/caps';
 import { type Finger, type Layout, homeKey, homePinkyKey } from '../keyboard/layouts';
 import { layout, profileLayout } from '../app/app';
 import type { Profile, SoundLevel, Surprise } from '../storage/schema';
@@ -399,8 +400,19 @@ export function showNewKey(host: HTMLElement, key: string, layout: Layout, guide
       if (e.key === 'Shift') shiftCode = e.code;
       if (e.repeat || [...e.key].length !== 1 || n >= 3) return;
       e.preventDefault();
+      const typed = e.key.normalize('NFC'), caps = e.getModifierState('CapsLock');
+      // A press Caps Lock spoils leaves no mark: the card names the lock until a press without it.
+      if (capsSlip(typed, caps, sample)) {
+        hint.textContent = t('level.capsLock');
+        guide.capsLock(true);
+        return;
+      }
+      if (!caps && hint.textContent === t('level.capsLock')) {
+        hint.textContent = cardHint(key);
+        guide.capsLock(false);
+      }
       // Shift cards count the capital with either Shift, but say once when it was the wrong one.
-      const ok = e.key.normalize('NFC') === sample;
+      const ok = typed === sample;
       if (ok && shift && shiftCode && shiftCode !== shift) hint.textContent = t('level.shiftOtherHand');
       jump(e.key);
       mark(ok);
@@ -422,6 +434,7 @@ export function showNewKey(host: HTMLElement, key: string, layout: Layout, guide
       stop();
       overlay.remove();
       guide.show(null);
+      guide.capsLock(false);
       resolve();
     };
     const stop = captureKeys(overlay, onKey);

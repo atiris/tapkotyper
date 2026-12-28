@@ -704,6 +704,7 @@
     "level.rhythmListening": "Tooltip of the rhythm ring before there are enough key presses to measure the rhythm.",
     "level.layoutHint": "The character, when the game notices a different keyboard than the chosen one, pointing to the layout switch at the bottom right under the keyboard; {layout} is the layout's name.",
     "level.shiftOtherHand": "The character or the new key card, when the child pressed Shift with the same hand as the letter.",
+    "level.capsLock": "The character or the new key card, when a letter came as a capital only because Caps Lock is on.",
     "level.memoryWait": "The character, when the child types while the word is still showing in remember-it typing.",
     "level.stickyWait": "Line over the scene in a sticky finger run while the held key is up, also at the start of each round; {keys} is the key's cap, for example J.",
     "level.stickyWaitMany": "The same line when several keys are held; {keys} are their caps, for example A S D.",

@@ -5,6 +5,8 @@ export interface TypedChar {
   shift: boolean;
   /** Which Shift is held (`ShiftLeft` / `ShiftRight`), null without Shift. */
   shiftCode: string | null;
+  /** Caps Lock was on. */
+  caps?: boolean;
   /** When the key went down, on the clock of `performance.now()`. */
   time: number;
   /** When the stroke began, if a combo's first press (the Shift, the dead key) came before the letter. */
@@ -128,7 +130,7 @@ export class KeyInput {
     const start = Math.min(time, this.pendingDead !== null ? this.deadAt : time, e.shiftKey && this.shiftAt > this.charAt ? this.shiftAt : time);
     this.pendingDead = null;
     this.charAt = time;
-    this.handlers.onChar?.({ ch: key.normalize('NFC'), code: e.code, shift: e.shiftKey, shiftCode: e.shiftKey ? this.shiftCode : null, time, start });
+    this.handlers.onChar?.({ ch: key.normalize('NFC'), code: e.code, shift: e.shiftKey, shiftCode: e.shiftKey ? this.shiftCode : null, caps: e.getModifierState('CapsLock'), time, start });
   }
 }
 

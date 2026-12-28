@@ -1084,6 +1084,7 @@ body:not(.gfx-simple) .level-screen.covered :is(.stage-wrap *, .overlay .tapko-s
 .kb-key.next { background: var(--next-bg); color: var(--next-ink); transform: translateY(-3px) scale(1.08); box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--finger), 0 8px 14px rgba(0, 0, 0, 0.2); z-index: 1; animation: key-glow 1s ease-in-out infinite; }
 .kb-key.next .kb-shift { color: var(--next-ink); opacity: 0.85; }
 .kb-key.next2 { box-shadow: inset 0 -5px 0 var(--finger), 0 0 0 3px var(--finger); background: var(--tint-yellow); }
+.kb-key.warn { background: var(--tint-yellow); box-shadow: 0 0 0 3px #f2c14e, 0 0 14px 4px rgba(242, 193, 78, 0.7); z-index: 1; animation: hold-blink 1.2s ease-in-out infinite; }
 .kb-key.shift-next { background: var(--next-bg); color: var(--next-ink); }
 @keyframes key-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.15); } }
 /*

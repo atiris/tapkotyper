@@ -1,3 +1,5 @@
+import { capsSlip } from '../input/caps';
+
 /** Pure typing state of a level: targets with words, lock-on, letter fill and the style of the run. */
 
 /**
@@ -127,6 +129,13 @@ export class TypingCore {
   /** Removes finished and gone targets from the list. */
   prune(keep: (t: Target) => boolean = () => false): void {
     this.targets = this.targets.filter((t) => (!t.done && !t.gone) || keep(t));
+  }
+
+  /** `ch` is wrong only by its case: the locked word's next letter, or the first one of a word waiting for it. */
+  caseSlip(ch: string): boolean {
+    if (this.locked) return this.typable(this.locked) && capsSlip(ch, true, this.locked.word[this.locked.typed]);
+    const open = this.active.filter((t) => this.typable(t));
+    return !open.some((t) => t.word[0] === ch) && open.some((t) => capsSlip(ch, true, t.word[0]));
   }
 
   type(ch: string): TypeResult {

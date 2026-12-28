@@ -55,6 +55,14 @@ export class Narrator {
     this.show(null);
   }
 
+  /** A line that no longer holds goes, shown or waiting; a waiting one takes its place. */
+  end(text: string): void {
+    if (this.next?.text === text) this.next = null;
+    if (this.line?.text !== text) return;
+    this.left = 0;
+    this.tick(0);
+  }
+
   /** Takes a cheer away; a story line stays until it is read. */
   hideTalk(): void {
     if (this.line?.rank === 'talk') this.hide();

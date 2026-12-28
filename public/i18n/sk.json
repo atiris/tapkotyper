@@ -272,6 +272,7 @@
     "rhythmListening": "Rytmus: počúvam, ako rovnomerne píšeš…",
     "layoutHint": "Tvoja klávesnica vyzerá ako {layout}. Prepni ju vpravo dole pod klávesnicou.",
     "shiftOtherHand": "Shift stlač druhou rukou: malíčkom na opačnej strane ako písmeno.",
+    "capsLock": "Máš zapnutý Caps Lock. Stlač ho ešte raz a píš ďalej.",
     "memoryWait": "Počkaj, kým sa skryje.",
     "stickyWait": "Polož prst späť na {keys} a drž ho.",
     "stickyWaitMany": "Polož prsty späť na {keys} a drž ich.",

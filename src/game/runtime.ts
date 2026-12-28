@@ -12,6 +12,7 @@ import { type Mood, tapkoPictures } from '../gfx/tapko';
 import { friendPictures, picturesReady, preload } from '../gfx/assets';
 import { locale, t } from '../i18n/i18n';
 import { nickname } from '../storage/store';
+import { CapsNotice } from '../input/caps';
 import { type InputHandlers, KeyInput, type TypedChar } from '../input/input';
 import { setShortcuts, withKey } from '../input/shortcuts';
 import { ENTER, LAYOUTS, LayoutMismatchDetector, fingerFor, sameCharacters, stepsFor } from '../keyboard/layouts';
@@ -671,9 +672,30 @@ export class LevelRuntime {
     return true;
   }
 
+  private readonly caps = new CapsNotice();
+
+  /**
+   * Caps Lock: named and lit at a press it spoils (`spoiled`), which then counts for nothing (true);
+   * both go at the first press without it.
+   */
+  private capsKey(c: TypedChar, spoiled: boolean): boolean {
+    if (!c.caps) {
+      if (this.caps.end()) {
+        this.guide.capsLock(false);
+        this.tapko.lines.end(t('level.capsLock'));
+      }
+      return false;
+    }
+    if (!spoiled) return false;
+    this.guide.capsLock(true);
+    if (this.caps.due(c.time)) this.say(t('level.capsLock'), 6, 'story');
+    return true;
+  }
+
   private onChar(c: TypedChar): void {
     if (this.free) return this.freeChar(c, this.free);
     if (!this.state.playing) return;
+    if (this.capsKey(c, this.core.caseSlip(c.ch))) return this.evenness.break();
     this.ownKey();
     // A space between targets is a habit, not a mistake.
     if (c.ch === SPACE && !this.core.locked) return;
@@ -762,6 +784,7 @@ export class LevelRuntime {
    */
   private freeChar(c: TypedChar, mode: FreeTypeMode): void {
     if (!this.freeOpen || !stepsFor(layout(), c.ch).length) return;
+    this.capsKey(c, c.ch.toLowerCase() !== c.ch.toUpperCase());
     this.ownKey();
     this.handsNow();
     this.deadPending = false;

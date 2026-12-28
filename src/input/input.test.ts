@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { KeyInput, type TypedChar } from './input';
 
 /** A keyboard event as the browser gives it, enough for KeyInput. */
-function key(type: 'keydown' | 'keyup', code: string, k: string, repeat = false): Event {
-  return Object.assign(new Event(type), { code, key: k, repeat, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, isComposing: false });
+function key(type: 'keydown' | 'keyup', code: string, k: string, repeat = false, caps = false): Event {
+  return Object.assign(new Event(type), { code, key: k, repeat, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, isComposing: false, getModifierState: () => caps });
 }
 
 function setup(holds: (code: string) => boolean = () => false) {

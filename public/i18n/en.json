@@ -272,6 +272,7 @@
     "rhythmListening": "Rhythm: listening to how evenly you type…",
     "layoutHint": "Your keyboard looks like {layout}. Switch it at the bottom right, under the keyboard.",
     "shiftOtherHand": "Press Shift with the other hand: the little finger on the side away from the letter.",
+    "capsLock": "Caps Lock is on. Press it once more and keep typing.",
     "memoryWait": "Wait until it hides.",
     "stickyWait": "Put your finger back on {keys} and hold it.",
     "stickyWaitMany": "Put your fingers back on {keys} and hold them.",

@@ -208,12 +208,14 @@ describe('stored data', () => {
 
 describe('without a working storage', () => {
   it('keeps the players in memory where reading the browser storage throws', () => {
-    vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('denied', 'SecurityError'); });
+    // Node 24 has no localStorage to spy on, so the test brings its own.
+    vi.stubGlobal('localStorage', undefined);
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } });
     const s = new Store(undefined, undefined);
     s.add(newProfile('Ema', 'sk'));
     expect(s.profiles).toHaveLength(1);
     expect(s.kept).toBe(false);
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('says so after a save that does not fit, until one does', () => {
